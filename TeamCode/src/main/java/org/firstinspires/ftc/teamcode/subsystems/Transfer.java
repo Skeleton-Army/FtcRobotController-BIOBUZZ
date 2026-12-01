@@ -10,7 +10,8 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 public class Transfer extends SubsystemBase {
     private final MotorEx transfer;
-    public Transfer (HardwareMap hardwareMap) {
+
+    public Transfer(HardwareMap hardwareMap) {
         transfer = new MotorEx(hardwareMap, TRANSFER_NAME, TRANSFER_MOTOR);
     }
 

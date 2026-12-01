@@ -8,11 +8,13 @@ public class Collector extends SubsystemBase {
     private final Intake intake;
     private final Transfer transfer;
     private final Stopper stopper;
-    public Collector(HardwareMap hardwareMap){
+
+    public Collector(HardwareMap hardwareMap) {
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
         stopper = new Stopper(hardwareMap);
     }
+
     public void intake() {
         intake.startIntake();
         transfer.startTransfer();
@@ -30,7 +32,7 @@ public class Collector extends SubsystemBase {
         stopper.block();
     }
 
-    public void ejectIntake(){
+    public void ejectIntake() {
         intake.reverseIntake();
         stopper.block();
     }
@@ -41,4 +43,3 @@ public class Collector extends SubsystemBase {
         stopper.block();
     }
 }
-

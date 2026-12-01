@@ -9,7 +9,6 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.skeletonarmy.marrow.LynxUtil;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-
 @Autonomous(name = "Autonomous", preselectTeleOp = "TeleOp")
 public class AutonomousApp extends CommandOpMode {
     private Follower follower;
@@ -21,6 +20,7 @@ public class AutonomousApp extends CommandOpMode {
 
         follower = Constants.create(hardwareMap);
     }
+
     @Override
     public void run() {
         super.run();
