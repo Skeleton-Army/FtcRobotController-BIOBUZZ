@@ -6,7 +6,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.skeletonarmy.marrow.TimerEx;
-//needs to be replaced with actual intake, do it after PR is resolved
+// needs to be replaced with actual intake, do it after PR is resolved
+
 public class Intake extends SubsystemBase {
     private final MotorEx intake;
     private final MotorEx transfer;
