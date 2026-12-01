@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode.calculators;
 
+import androidx.annotation.NonNull;
+
+import java.util.Locale;
+
 /**
  * Data container class holding calculated target parameters for the shooter subsystem.
  * Encapsulates flywheel velocity/RPM, turret orientation angle, hood elevation angle,
@@ -52,10 +56,11 @@ public class ShooterSolution {
         return isShotPossible;
     }
 
+    @NonNull
     @Override
     public String toString() {
-        return String.format(
-                "ShooterSolution{RPM=%.1f, Turret=%.2f deg, Hood=%.2f deg, ReqSpeed=%.2f m/s, Possible=%b}",
+        return String.format(Locale.ROOT,
+                "ShooterSolution{RPM=%.1f, Turret=%.2f deg, Hood=%.2f deg, Possible=%b}",
                 flywheelRPM, turretAngleDegrees, hoodAngleDegrees, isShotPossible);
     }
 }
