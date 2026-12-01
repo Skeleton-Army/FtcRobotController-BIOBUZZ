@@ -99,7 +99,7 @@ public class Turret extends SubsystemBase {
     }
 
     public void home() {
-        // TODO: implement
+        setTargetAngle(0);
     }
 
     public double[] getNetTargetKinematics() {

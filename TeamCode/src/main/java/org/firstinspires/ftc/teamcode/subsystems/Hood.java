@@ -6,6 +6,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import org.firstinspires.ftc.teamcode.config.interfaces.HoodConfig;
 
+import java.util.Objects;
+
 /**
  * Subsystem placeholder for controlling the shooter hood angle (vertical launch pitch).
  */
@@ -18,6 +20,8 @@ public class Hood extends SubsystemBase {
         config = hoodConfig;
         // Measurements given by hardware, if problem blame Tzipi.
         hood = new ServoEx(hardwareMap, config.getHoodName());
+        hood.setInverted(config.isHoodInverted());
+        Objects.requireNonNull(hood);
     }
 
     public double getRawHoodPosition() {
