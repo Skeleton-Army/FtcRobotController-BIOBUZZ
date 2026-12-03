@@ -8,19 +8,19 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 public class Intake extends SubsystemBase {
 
-    private final Feeder intake;
+    private final Feeder feeder;
     private final Transfer transfer;
     private final Stopper stopper;
 
     public Intake(HardwareMap hardwareMap) {
-        intake = new Feeder(hardwareMap);
+        feeder = new Feeder(hardwareMap);
         transfer = new Transfer(hardwareMap);
         stopper = new Stopper(hardwareMap);
     }
 
     public Command intake() {
         return new ParallelCommandGroup(
-                new InstantCommand(intake::start, intake),
+                new InstantCommand(feeder::start, feeder),
                 new InstantCommand(transfer::start, transfer),
                 new InstantCommand(stopper::block, stopper));
     }
@@ -33,7 +33,7 @@ public class Intake extends SubsystemBase {
     // Eject from the whole intake subsystem
     public Command eject() {
         return new ParallelCommandGroup(
-                new InstantCommand(intake::reverse, intake),
+                new InstantCommand(feeder::reverse, feeder),
                 new InstantCommand(transfer::reverse, transfer),
                 new InstantCommand(stopper::block, stopper));
     }
@@ -41,12 +41,12 @@ public class Intake extends SubsystemBase {
     // Eject only from feeder
     public Command ejectIntake() {
         return new ParallelCommandGroup(
-                new InstantCommand(intake::reverse, intake), new InstantCommand(stopper::block, stopper));
+                new InstantCommand(feeder::reverse, feeder), new InstantCommand(stopper::block, stopper));
     }
 
     public Command stop() {
         return new ParallelCommandGroup(
-                new InstantCommand(intake::stop, intake),
+                new InstantCommand(feeder::stop, feeder),
                 new InstantCommand(transfer::stop, transfer),
                 new InstantCommand(stopper::block, stopper));
     }
