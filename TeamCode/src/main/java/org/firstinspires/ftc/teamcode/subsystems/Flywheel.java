@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static org.firstinspires.ftc.teamcode.config.FlywheelConfig.*;
 
 import androidx.core.math.MathUtils;
+
+import com.qualcomm.ftccommon.configuration.EditServoListActivity;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
@@ -207,6 +209,9 @@ public class Flywheel extends SubsystemBase {
         desiredVoltage = Math.max(-voltage, Math.min(voltage, desiredVoltage));
         if (voltage != 0) {
             flywheel.set(desiredVoltage / voltage);
+        }
+        else {
+            flywheel.set(0);
         }
     }
 
