@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 public class Collector extends SubsystemBase {
@@ -15,31 +18,49 @@ public class Collector extends SubsystemBase {
         stopper = new Stopper(hardwareMap);
     }
 
-    public void intake() {
-        intake.startIntake();
-        transfer.startTransfer();
-        stopper.block();
+    public Command intake() {
+        return new SequentialCommandGroup(
+                new InstantCommand(intake::startIntake),
+                new InstantCommand(transfer::startTransfer),
+                new InstantCommand(stopper::block)
+        );
     }
 
-    public void feed() {
-        transfer.startTransfer();
-        stopper.release();
+    public Command feed() {
+        return new SequentialCommandGroup(
+                new InstantCommand(transfer::startTransfer),
+                new InstantCommand(stopper::release)
+        );
     }
 
-    public void eject() {
-        intake.reverseIntake();
-        transfer.reverseTransfer();
-        stopper.block();
+    public Command eject() {
+        return new SequentialCommandGroup(
+                new InstantCommand(intake::reverseIntake),
+                new InstantCommand(transfer::reverseTransfer),
+                new InstantCommand(stopper::block)
+        );
     }
 
-    public void ejectIntake() {
-        intake.reverseIntake();
-        stopper.block();
+    public Command ejectIntake() {
+        return new SequentialCommandGroup(
+                new InstantCommand(intake::reverseIntake),
+                new InstantCommand(stopper::block)
+        );
     }
 
-    public void stop() {
-        intake.stopIntake();
-        transfer.stopTransfer();
-        stopper.block();
+    public Command stop() {
+        return new SequentialCommandGroup(
+                new InstantCommand(intake::stopIntake),
+                new InstantCommand(transfer::stopTransfer),
+                new InstantCommand(stopper::block)
+        );
+    }
+
+    public Command release() {
+        return new InstantCommand(stopper::release);
+    }
+
+    public Command block() {
+        return new InstantCommand(stopper::block);
     }
 }
