@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 public class Collector extends SubsystemBase {
@@ -19,7 +19,7 @@ public class Collector extends SubsystemBase {
     }
 
     public Command intake() {
-        return new SequentialCommandGroup(
+        return new ParallelCommandGroup(
                 new InstantCommand(intake::start),
                 new InstantCommand(transfer::start),
                 new InstantCommand(stopper::block)
@@ -27,14 +27,14 @@ public class Collector extends SubsystemBase {
     }
 
     public Command feed() {
-        return new SequentialCommandGroup(
+        return new ParallelCommandGroup(
                 new InstantCommand(transfer::start),
                 new InstantCommand(stopper::release)
         );
     }
 
     public Command eject() {
-        return new SequentialCommandGroup(
+        return new ParallelCommandGroup(
                 new InstantCommand(intake::reverse),
                 new InstantCommand(transfer::reverse),
                 new InstantCommand(stopper::block)
@@ -42,14 +42,14 @@ public class Collector extends SubsystemBase {
     }
 
     public Command ejectIntake() {
-        return new SequentialCommandGroup(
+        return new ParallelCommandGroup(
                 new InstantCommand(intake::reverse),
                 new InstantCommand(stopper::block)
         );
     }
 
     public Command stop() {
-        return new SequentialCommandGroup(
+        return new ParallelCommandGroup(
                 new InstantCommand(intake::stop),
                 new InstantCommand(transfer::stop),
                 new InstantCommand(stopper::block)
