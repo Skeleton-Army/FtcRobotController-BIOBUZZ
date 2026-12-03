@@ -19,15 +19,15 @@ public class Intake extends SubsystemBase {
         return (motorTPS * 60.0) / intake.getCPR();
     }
 
-    public void startIntake() {
+    public void start() {
         intake.set(INTAKE_POWER);
     }
 
-    public void reverseIntake() {
+    public void reverse() {
         intake.set(-INTAKE_POWER);
     }
 
-    public void stopIntake() {
+    public void stop() {
         intake.set(0);
     }
 }

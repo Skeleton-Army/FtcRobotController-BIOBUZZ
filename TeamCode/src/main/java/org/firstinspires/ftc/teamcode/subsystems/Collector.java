@@ -20,38 +20,38 @@ public class Collector extends SubsystemBase {
 
     public Command intake() {
         return new SequentialCommandGroup(
-                new InstantCommand(intake::startIntake),
-                new InstantCommand(transfer::startTransfer),
+                new InstantCommand(intake::start),
+                new InstantCommand(transfer::start),
                 new InstantCommand(stopper::block)
         );
     }
 
     public Command feed() {
         return new SequentialCommandGroup(
-                new InstantCommand(transfer::startTransfer),
+                new InstantCommand(transfer::start),
                 new InstantCommand(stopper::release)
         );
     }
 
     public Command eject() {
         return new SequentialCommandGroup(
-                new InstantCommand(intake::reverseIntake),
-                new InstantCommand(transfer::reverseTransfer),
+                new InstantCommand(intake::reverse),
+                new InstantCommand(transfer::reverse),
                 new InstantCommand(stopper::block)
         );
     }
 
     public Command ejectIntake() {
         return new SequentialCommandGroup(
-                new InstantCommand(intake::reverseIntake),
+                new InstantCommand(intake::reverse),
                 new InstantCommand(stopper::block)
         );
     }
 
     public Command stop() {
         return new SequentialCommandGroup(
-                new InstantCommand(intake::stopIntake),
-                new InstantCommand(transfer::stopTransfer),
+                new InstantCommand(intake::stop),
+                new InstantCommand(transfer::stop),
                 new InstantCommand(stopper::block)
         );
     }

@@ -20,15 +20,15 @@ public class Transfer extends SubsystemBase {
         return (motorTPS * 60.0) / transfer.getCPR();
     }
 
-    public void startTransfer() {
+    public void start() {
         transfer.set(TRANSFER_POWER);
     }
 
-    public void stopTransfer() {
+    public void stop() {
         transfer.set(0);
     }
 
-    public void reverseTransfer() {
+    public void reverse() {
         transfer.set(-TRANSFER_POWER);
     }
 }
