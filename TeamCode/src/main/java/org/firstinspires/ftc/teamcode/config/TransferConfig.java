@@ -8,4 +8,5 @@ public class TransferConfig {
     public static String TRANSFER_NAME = "transfer";
     public static Motor.GoBILDA TRANSFER_MOTOR = Motor.GoBILDA.RPM_1150;
     public static double TRANSFER_POWER = 1;
+    public static boolean TRANSFER_INVERTED = false;
 }

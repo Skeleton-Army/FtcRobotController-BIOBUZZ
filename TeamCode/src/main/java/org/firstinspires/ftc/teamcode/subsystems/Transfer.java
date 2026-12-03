@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static org.firstinspires.ftc.teamcode.config.TransferConfig.TRANSFER_INVERTED;
 import static org.firstinspires.ftc.teamcode.config.TransferConfig.TRANSFER_MOTOR;
 import static org.firstinspires.ftc.teamcode.config.TransferConfig.TRANSFER_NAME;
 import static org.firstinspires.ftc.teamcode.config.TransferConfig.TRANSFER_POWER;
@@ -13,6 +14,7 @@ public class Transfer extends SubsystemBase {
 
     public Transfer(HardwareMap hardwareMap) {
         transfer = new MotorEx(hardwareMap, TRANSFER_NAME, TRANSFER_MOTOR);
+        transfer.setInverted(TRANSFER_INVERTED);
     }
 
     public double getRPM() {

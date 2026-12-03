@@ -11,7 +11,7 @@ public class Intake extends SubsystemBase {
 
     public Intake(final HardwareMap hardwareMap) {
         intake = new MotorEx(hardwareMap, INTAKE_NAME, INTAKE_MOTOR);
-        intake.setInverted(true);
+        intake.setInverted(INTAKE_INVERTED);
     }
 
     public double getRPM() {

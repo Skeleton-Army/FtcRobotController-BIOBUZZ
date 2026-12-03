@@ -8,4 +8,5 @@ public class IntakeConfig {
     public static String INTAKE_NAME = "intake";
     public static GoBILDA INTAKE_MOTOR = GoBILDA.RPM_1150;
     public static double INTAKE_POWER = 1;
+    public static boolean INTAKE_INVERTED = false;
 }
