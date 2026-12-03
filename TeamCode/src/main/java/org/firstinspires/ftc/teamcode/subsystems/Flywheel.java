@@ -119,6 +119,8 @@ public class Flywheel extends SubsystemBase {
     public void disable() {
         disabled = true;
         flywheel.stopMotor();
+        targetTPS = 0;
+
     }
 
     public void enable() {
@@ -195,8 +197,9 @@ public class Flywheel extends SubsystemBase {
 
         double desiredVoltage = pid + ff;
         desiredVoltage = Math.max(-voltage, Math.min(voltage, desiredVoltage));
-
-        flywheel.set(desiredVoltage / voltage);
+        if (voltage != 0) {
+            flywheel.set(desiredVoltage / voltage);
+        }
     }
 
     private double getUnfilteredRPM() {
