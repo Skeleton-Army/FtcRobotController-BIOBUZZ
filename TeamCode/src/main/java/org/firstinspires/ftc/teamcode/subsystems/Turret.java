@@ -91,6 +91,9 @@ public class Turret extends SubsystemBase {
     public void resetTurret() {
         turret.resetEncoder();
         turret.setRunMode(MotorEx.RunMode.RawPower);
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
+
     }
 
     public void disable() {

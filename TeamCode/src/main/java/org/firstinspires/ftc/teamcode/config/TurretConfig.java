@@ -39,7 +39,7 @@ public class TurretConfig {
     public static double TURRET_OFFSET_Y = 0;
 
     // -- Safety --
-    public static double STALL_MIN_VELOCITY = 0.05;
+    public static double STALL_MIN_VELOCITY = 0.05; // ticks/s
     public static double STALL_MIN_POWER = 0.3;
     public static double TRAVEL_TIME_THRESHOLD = 0.5;
 }
