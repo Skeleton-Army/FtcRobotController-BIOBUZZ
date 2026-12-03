@@ -30,6 +30,7 @@ public class Intake extends SubsystemBase {
                 new InstantCommand(transfer::start, transfer), new InstantCommand(stopper::release, stopper));
     }
 
+    // Eject from the whole intake subsystem
     public Command eject() {
         return new ParallelCommandGroup(
                 new InstantCommand(intake::reverse, intake),
@@ -37,6 +38,7 @@ public class Intake extends SubsystemBase {
                 new InstantCommand(stopper::block, stopper));
     }
 
+    // Eject only from feeder
     public Command ejectIntake() {
         return new ParallelCommandGroup(
                 new InstantCommand(intake::reverse, intake), new InstantCommand(stopper::block, stopper));
