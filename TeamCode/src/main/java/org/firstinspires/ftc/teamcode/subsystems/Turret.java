@@ -97,7 +97,7 @@ public class Turret extends SubsystemBase {
         disabled = false;
     }
 
-    private double[] getNetTargetKinematics() {
+    private double[] calculateNetTargetKinematics() {
         long currentTime = System.nanoTime();
         double currentTargetAngle = turretPID.getSetPoint();
 
@@ -207,7 +207,7 @@ public class Turret extends SubsystemBase {
 
         double pid = computePID();
 
-        double[] netKinematics = getNetTargetKinematics();
+        double[] netKinematics = calculateNetTargetKinematics();
         double ffBase = computeFeedforward(netKinematics[0], netKinematics[1]);
 
         double totalRequest = pid + ffBase;
