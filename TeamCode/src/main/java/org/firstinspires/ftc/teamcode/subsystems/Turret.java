@@ -84,6 +84,10 @@ public class Turret extends SubsystemBase {
         return angleUnit == AngleUnit.DEGREES ? Math.toDegrees(getTargetAngle()) : getTargetAngle();
     }
 
+    public double getWrappedTargetAngle() {
+        return turretPID.getSetPoint();
+    }
+
     public void resetTurret() {
         turret.resetEncoder();
         turret.setRunMode(MotorEx.RunMode.RawPower);
