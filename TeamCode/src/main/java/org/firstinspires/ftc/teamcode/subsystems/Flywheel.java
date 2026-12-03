@@ -143,6 +143,7 @@ public class Flywheel extends SubsystemBase {
         disabled = true;
         flywheel.stopMotor();
         targetTPS = 0;
+        flywheelPID.reset();
     }
 
     public double getRPM() {
