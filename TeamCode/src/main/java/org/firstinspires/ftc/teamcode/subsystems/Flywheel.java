@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.utils.MovingAverage;
 public class Flywheel extends SubsystemBase {
     private final MotorEx flywheel;
     private final PIDController flywheelPID;
-    private final double NOMINAL_VOLTAGE = 12;
+    private static final double NOMINAL_VOLTAGE = 12;
     private double voltage = NOMINAL_VOLTAGE;
     private double targetTPS;
     private double lastSpeedFlywheel = 0;
@@ -55,6 +55,15 @@ public class Flywheel extends SubsystemBase {
 
     @Override
     public void periodic() {
+        if (disabled || emergencyStop) {
+            flywheel.stopMotor();
+            rampTimer.restart();
+            rampTimer.pause();
+            lastSpeedFlywheel = 0;
+            lastLoopTime = System.nanoTime();
+            return;
+        }
+
         rampTimer.start();
 
         filteredRPM.update(getUnfilteredRPM());
@@ -93,6 +102,7 @@ public class Flywheel extends SubsystemBase {
                 return true;
             }
         } else {
+            stallTimer.restart();
             stallTimer.pause();
         }
 
@@ -116,15 +126,21 @@ public class Flywheel extends SubsystemBase {
         this.voltage = voltage;
     }
 
-    public void disable() {
-        disabled = true;
-        flywheel.stopMotor();
-        targetTPS = 0;
-
+    public boolean isDisabled() {
+        return disabled;
     }
 
     public void enable() {
         disabled = false;
+        rampTimer.restart();
+        lastSpeedFlywheel = 0;
+        lastLoopTime = System.nanoTime();
+    }
+
+    public void disable() {
+        disabled = true;
+        flywheel.stopMotor();
+        targetTPS = 0;
     }
 
     public double getRPM() {
@@ -156,14 +172,6 @@ public class Flywheel extends SubsystemBase {
     }
 
     private void updateFlywheelPIDFiltered() {
-        if (disabled || emergencyStop) {
-            flywheel.set(0);
-            rampTimer.restart();
-            rampTimer.pause();
-            lastSpeedFlywheel = 0;
-            lastLoopTime = System.nanoTime();
-            return;
-        }
 
         // 1. Calculate real Delta Time (dt)
         long currentTime = System.nanoTime();
