@@ -22,38 +22,29 @@ public class Collector extends SubsystemBase {
         return new ParallelCommandGroup(
                 new InstantCommand(intake::start),
                 new InstantCommand(transfer::start),
-                new InstantCommand(stopper::block)
-        );
+                new InstantCommand(stopper::block));
     }
 
     public Command feed() {
-        return new ParallelCommandGroup(
-                new InstantCommand(transfer::start),
-                new InstantCommand(stopper::release)
-        );
+        return new ParallelCommandGroup(new InstantCommand(transfer::start), new InstantCommand(stopper::release));
     }
 
     public Command eject() {
         return new ParallelCommandGroup(
                 new InstantCommand(intake::reverse),
                 new InstantCommand(transfer::reverse),
-                new InstantCommand(stopper::block)
-        );
+                new InstantCommand(stopper::block));
     }
 
     public Command ejectIntake() {
-        return new ParallelCommandGroup(
-                new InstantCommand(intake::reverse),
-                new InstantCommand(stopper::block)
-        );
+        return new ParallelCommandGroup(new InstantCommand(intake::reverse), new InstantCommand(stopper::block));
     }
 
     public Command stop() {
         return new ParallelCommandGroup(
                 new InstantCommand(intake::stop),
                 new InstantCommand(transfer::stop),
-                new InstantCommand(stopper::block)
-        );
+                new InstantCommand(stopper::block));
     }
 
     public Command release() {
