@@ -1,33 +1,59 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.config.IntakeConfig.*;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 public class Intake extends SubsystemBase {
-    private final MotorEx intake;
 
-    public Intake(final HardwareMap hardwareMap) {
-        intake = new MotorEx(hardwareMap, INTAKE_NAME, INTAKE_MOTOR);
-        intake.setInverted(INTAKE_INVERTED);
+    private final Feeder intake;
+    private final Transfer transfer;
+    private final Stopper stopper;
+
+    public Intake(HardwareMap hardwareMap) {
+        intake = new Feeder(hardwareMap);
+        transfer = new Transfer(hardwareMap);
+        stopper = new Stopper(hardwareMap);
     }
 
-    public double getRPM() {
-        double motorTPS = intake.getCorrectedVelocity();
-        return (motorTPS * 60.0) / intake.getCPR();
+    public Command intake() {
+        return new ParallelCommandGroup(
+                new InstantCommand(intake::start, intake),
+                new InstantCommand(transfer::start, transfer),
+                new InstantCommand(stopper::block, stopper));
     }
 
-    public void start() {
-        intake.set(INTAKE_POWER);
+    public Command feed() {
+        return new ParallelCommandGroup(
+                new InstantCommand(transfer::start, transfer), new InstantCommand(stopper::release, stopper));
     }
 
-    public void reverse() {
-        intake.set(-INTAKE_POWER);
+    public Command eject() {
+        return new ParallelCommandGroup(
+                new InstantCommand(intake::reverse, intake),
+                new InstantCommand(transfer::reverse, transfer),
+                new InstantCommand(stopper::block, stopper));
     }
 
-    public void stop() {
-        intake.set(0);
+    public Command ejectIntake() {
+        return new ParallelCommandGroup(
+                new InstantCommand(intake::reverse, intake), new InstantCommand(stopper::block, stopper));
+    }
+
+    public Command stop() {
+        return new ParallelCommandGroup(
+                new InstantCommand(intake::stop, intake),
+                new InstantCommand(transfer::stop, transfer),
+                new InstantCommand(stopper::block, stopper));
+    }
+
+    public Command release() {
+        return new InstantCommand(stopper::release, stopper);
+    }
+
+    public Command block() {
+        return new InstantCommand(stopper::block, stopper);
     }
 }
