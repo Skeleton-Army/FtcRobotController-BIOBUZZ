@@ -97,7 +97,7 @@ public class Turret extends SubsystemBase {
         disabled = false;
     }
 
-    public double[] getNetTargetKinematics() {
+    private double[] getNetTargetKinematics() {
         long currentTime = System.nanoTime();
         double currentTargetAngle = turretPID.getSetPoint();
 
@@ -199,7 +199,7 @@ public class Turret extends SubsystemBase {
         return turret.getDistance();
     }
 
-    public void updateTurretPID() {
+    private void updateTurretPID() {
         if (shouldDisableTurret()) {
             turret.set(0);
             return;
@@ -214,7 +214,9 @@ public class Turret extends SubsystemBase {
         double staticComp = computeStaticComp(totalRequest);
 
         double desiredVoltage = clampVoltage(totalRequest + staticComp);
-        turret.set(desiredVoltage / voltage);
+        if (voltage != 0) {
+            turret.set(desiredVoltage / voltage);
+        }
     }
 
     private boolean shouldDisableTurret() {
@@ -284,6 +286,7 @@ public class Turret extends SubsystemBase {
                 return true;
             }
         } else {
+            stallTimer.restart();
             stallTimer.pause();
         }
 
