@@ -20,38 +20,40 @@ public class Collector extends SubsystemBase {
 
     public Command intake() {
         return new ParallelCommandGroup(
-                new InstantCommand(intake::start),
-                new InstantCommand(transfer::start),
-                new InstantCommand(stopper::block));
+                new InstantCommand(intake::start, intake),
+                new InstantCommand(transfer::start, transfer),
+                new InstantCommand(stopper::block, stopper));
     }
 
     public Command feed() {
-        return new ParallelCommandGroup(new InstantCommand(transfer::start), new InstantCommand(stopper::release));
+        return new ParallelCommandGroup(
+                new InstantCommand(transfer::start, transfer), new InstantCommand(stopper::release, stopper));
     }
 
     public Command eject() {
         return new ParallelCommandGroup(
-                new InstantCommand(intake::reverse),
-                new InstantCommand(transfer::reverse),
-                new InstantCommand(stopper::block));
+                new InstantCommand(intake::reverse, intake),
+                new InstantCommand(transfer::reverse, transfer),
+                new InstantCommand(stopper::block, stopper));
     }
 
     public Command ejectIntake() {
-        return new ParallelCommandGroup(new InstantCommand(intake::reverse), new InstantCommand(stopper::block));
+        return new ParallelCommandGroup(
+                new InstantCommand(intake::reverse, intake), new InstantCommand(stopper::block, stopper));
     }
 
     public Command stop() {
         return new ParallelCommandGroup(
-                new InstantCommand(intake::stop),
-                new InstantCommand(transfer::stop),
-                new InstantCommand(stopper::block));
+                new InstantCommand(intake::stop, intake),
+                new InstantCommand(transfer::stop, transfer),
+                new InstantCommand(stopper::block, stopper));
     }
 
     public Command release() {
-        return new InstantCommand(stopper::release);
+        return new InstantCommand(stopper::release, stopper);
     }
 
     public Command block() {
-        return new InstantCommand(stopper::block);
+        return new InstantCommand(stopper::block, stopper);
     }
 }
