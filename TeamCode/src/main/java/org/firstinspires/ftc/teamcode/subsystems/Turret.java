@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDController;
+import com.seattlesolvers.solverslib.hardware.AbsoluteAnalogEncoder;
+import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.MathUtils;
 import com.skeletonarmy.marrow.TimerEx;
@@ -17,8 +19,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.utils.MathUtilities;
 
 public class Turret extends SubsystemBase {
-    private final MotorEx turret;
-    private final PIDController turretPID;
     private boolean disabled = false;
     private double lastWrappedTarget = 0;
     private boolean hasWrappedTarget = false;
@@ -33,11 +33,13 @@ public class Turret extends SubsystemBase {
     private final TimerEx stallTimer;
     private Pose targetPose;
     private final Supplier<Pose> pose;
+    private final CRServoEx turret;
+    private final PIDController turretPID;
 
     public Turret(final HardwareMap hardwareMap, final Supplier<Pose> pose) {
         super();
-        turret = new MotorEx(hardwareMap, TURRET_NAME, TURRET_MOTOR);
-        turret.setRunMode(MotorEx.RunMode.RawPower);
+        AbsoluteAnalogEncoder encoder = new AbsoluteAnalogEncoder(hardwareMap, ENCODER_NAME);
+        turret = new CRServoEx(hardwareMap, TURRET_NAME, encoder, CRServoEx.RunMode.RawPower);
         turret.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
         turret.setDistancePerPulse((Math.PI * 2) / (turret.getCPR() * GEAR_RATIO));
 
@@ -281,7 +283,7 @@ public class Turret extends SubsystemBase {
     private boolean isTurretDamaged() {
         boolean motorTryingToMove = Math.abs(turret.getRawPower()) > STALL_MIN_POWER;
 
-        boolean turretNotMoving = Math.abs(turret.getVelocity()) < STALL_MIN_VELOCITY;
+        boolean turretNotMoving = Math.abs(turret.getCorrectedVelocity()) < STALL_MIN_VELOCITY;
 
         boolean isStalling = motorTryingToMove && turretNotMoving;
 

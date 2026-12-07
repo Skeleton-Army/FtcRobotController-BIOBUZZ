@@ -1,12 +1,11 @@
 package org.firstinspires.ftc.teamcode.config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 @Config
 public class TurretConfig {
     public static String TURRET_NAME = "turret";
-    public static Motor.GoBILDA TURRET_MOTOR = Motor.GoBILDA.RPM_1150;
+    public static String ENCODER_NAME = "encoder";
     public static double GEAR_RATIO = (double) 111 / 11;
 
     // --- PID ---
