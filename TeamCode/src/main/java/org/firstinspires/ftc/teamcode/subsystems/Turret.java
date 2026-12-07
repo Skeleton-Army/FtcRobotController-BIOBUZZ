@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.MathUtils;
 import com.skeletonarmy.marrow.TimerEx;
+import com.skeletonarmy.marrow.settings.Settings;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -29,6 +30,7 @@ public class Turret extends SubsystemBase {
     private long lastTargetUpdateTime = 0;
     private boolean emergencyStop = false;
     private double voltage;
+    private final boolean isInfinite;
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
     private Pose targetPose;
@@ -55,13 +57,15 @@ public class Turret extends SubsystemBase {
 
         startupTimer = new TimerEx(TimeUnit.SECONDS);
         stallTimer = new TimerEx(TimeUnit.SECONDS);
+
+        isInfinite = Settings.get("infinite_turret", false);
     }
 
     @Override
     public void periodic() {
         startupTimer.start();
 
-        if (!emergencyStop && isTurretDamaged()) {
+        if (isTurretDamaged()) {
             emergencyStop = true;
         }
 
@@ -95,7 +99,6 @@ public class Turret extends SubsystemBase {
         turret.setRunMode(MotorEx.RunMode.RawPower);
         hasWrappedTarget = false;
         lastWrappedTarget = 0;
-
     }
 
     public void disable() {
@@ -176,8 +179,7 @@ public class Turret extends SubsystemBase {
 
     private double wrapToTarget(
             double current, double target, double min, double max, boolean wrap, double lastCommanded) {
-        double delta = Math.atan2(Math.sin(target - current), Math.cos(target - current));
-        double closest = current + delta;
+        double closest = current + MathUtils.normalizeAngle(target - current, false, AngleUnit.RADIANS);
 
         if (!wrap) return MathUtils.clamp(closest, min, max);
 
@@ -270,9 +272,10 @@ public class Turret extends SubsystemBase {
     }
 
     private void setTargetAngle(double targetAngleRad) {
+
         double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
 
-        double wrapped = wrapToTarget(lastCmd, targetAngleRad, TURRET_MIN, TURRET_MAX, TURRET_WRAP, lastCmd);
+        double wrapped = wrapToTarget(lastCmd, targetAngleRad, TURRET_MIN, TURRET_MAX, !isInfinite, lastCmd);
 
         lastWrappedTarget = wrapped;
         hasWrappedTarget = true;

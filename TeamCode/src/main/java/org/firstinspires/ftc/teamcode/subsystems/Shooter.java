@@ -5,9 +5,8 @@ import static org.firstinspires.ftc.teamcode.config.FlywheelConfig.RPM_REACHED_T
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import org.firstinspires.ftc.teamcode.consts.HivePositions;
-
 import java.util.function.Supplier;
+import org.firstinspires.ftc.teamcode.consts.HivePositions;
 
 public class Shooter extends SubsystemBase {
     private final Turret turret;
