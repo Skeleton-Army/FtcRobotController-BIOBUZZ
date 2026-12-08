@@ -55,6 +55,10 @@ public class Flywheel extends SubsystemBase {
 
     @Override
     public void periodic() {
+        filteredRPM.update(getUnfilteredRPM());
+
+        updateFilteredRPMAccel();
+
         if (disabled || emergencyStop) {
             flywheel.stopMotor();
             rampTimer.restart();
@@ -65,10 +69,6 @@ public class Flywheel extends SubsystemBase {
         }
 
         rampTimer.start();
-
-        filteredRPM.update(getUnfilteredRPM());
-
-        updateFilteredRPMAccel();
 
         if (isFlywheelDamaged() && !emergencyStop) {
             flywheel.stopMotor();
