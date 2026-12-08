@@ -10,7 +10,6 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDController;
 import com.seattlesolvers.solverslib.hardware.AbsoluteAnalogEncoder;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
-import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.MathUtils;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.settings.Settings;
@@ -39,7 +38,7 @@ public class Turret extends SubsystemBase {
     private Pose targetPose;
     private final CRServoEx turret;
     private final PIDController turretPID;
-   private final Supplier<Pose> poseSupplier;
+    private final Supplier<Pose> poseSupplier;
 
     public Turret(final HardwareMap hardwareMap, final Supplier<Pose> poseSupplier) {
         super();
