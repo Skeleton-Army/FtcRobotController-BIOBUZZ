@@ -176,6 +176,11 @@ public class Turret extends SubsystemBase {
             double current, double target, double min, double max, boolean wrap, double lastCommanded) {
         double closest = current + MathUtils.normalizeAngle(target - current, false, AngleUnit.RADIANS);
 
+        if (isInfinite) {
+            min = Double.NEGATIVE_INFINITY;
+            max = Double.POSITIVE_INFINITY;
+        }
+
         if (!wrap) return MathUtils.clamp(closest, min, max);
 
         boolean closestInRange = closest >= min && closest <= max;
