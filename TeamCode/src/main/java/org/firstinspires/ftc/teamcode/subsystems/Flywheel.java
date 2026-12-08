@@ -133,6 +133,7 @@ public class Flywheel extends SubsystemBase {
     public void enable() {
         disabled = false;
         rampTimer.restart();
+        stallTimer.restart();
         lastSpeedFlywheel = 0;
         lastLoopTime = System.nanoTime();
     }
