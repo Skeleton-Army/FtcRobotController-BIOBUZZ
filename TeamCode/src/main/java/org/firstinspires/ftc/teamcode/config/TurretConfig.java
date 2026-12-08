@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class TurretConfig {
     public static String TURRET_NAME = "turret";
-    public static String ENCODER_NAME = "encoder";
+    public static String ENCODER_NAME = "pollenTurretEncoder";
     public static double GEAR_RATIO = (double) 111 / 11;
 
     // --- PID ---
