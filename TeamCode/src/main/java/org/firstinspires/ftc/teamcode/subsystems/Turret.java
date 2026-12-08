@@ -37,6 +37,9 @@ public class Turret extends SubsystemBase {
     private final Supplier<Pose> pose;
     private final CRServoEx turret;
     private final PIDController turretPID;
+    private double lastRawAngle = 0;
+    private double accumulatedAngle = 0;
+    private boolean hasLastRawAngle = false;
 
     public Turret(final HardwareMap hardwareMap, final Supplier<Pose> pose) {
         super();
@@ -94,6 +97,7 @@ public class Turret extends SubsystemBase {
     public void resetTurret() {
         hasWrappedTarget = false;
         lastWrappedTarget = 0;
+        hasLastRawAngle = false;
     }
 
     public void disable() {
@@ -207,7 +211,23 @@ public class Turret extends SubsystemBase {
 
     /** Current turret position in radians. */
     private double getAngle() {
-        return turret.getAbsoluteEncoder().getCurrentPosition();
+        double rawAngle = turret.getAbsoluteEncoder().getCurrentPosition();
+
+        if (!isInfinite) {
+            return Angle.normalizeSigned(rawAngle);
+        }
+
+        if (!hasLastRawAngle) {
+            lastRawAngle = rawAngle;
+            accumulatedAngle = Angle.normalizeSigned(rawAngle);
+            hasLastRawAngle = true;
+        } else {
+            double delta = Angle.normalizeSigned(rawAngle - lastRawAngle);
+            accumulatedAngle += delta;
+            lastRawAngle = rawAngle;
+        }
+
+        return accumulatedAngle;
     }
 
     private void updateTurretPID() {
