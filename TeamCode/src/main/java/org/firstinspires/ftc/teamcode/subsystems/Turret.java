@@ -244,12 +244,12 @@ public class Turret extends SubsystemBase {
         double staticComp = computeStaticComp(totalRequest);
 
         double desiredVoltage = clampVoltage(totalRequest + staticComp);
-        if (voltage == 0) {
-            turret.set(0);
-            return;
-        }
 
-        turret.set(desiredVoltage / voltage);
+        if (voltage != 0) {
+            turret.set(desiredVoltage / voltage);
+        } else {
+            turret.set(0);
+        }
     }
 
     private boolean shouldDisableTurret() {
