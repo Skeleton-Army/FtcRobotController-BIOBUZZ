@@ -62,22 +62,25 @@ public class AutonomousApp extends CommandOpMode {
         alliance = prompter.getOrDefault("alliance", Alliance.RED);
         startPosition = prompter.getOrDefault("startPose", StartPosition.CLOSE);
 
-        scorePathClose = getScorePathClose(alliance);
-        collectPath = getCollectPath(alliance);
-        scorePathFar = getScorePathFar(alliance);
-        parkPathClose = getParkPathShootClose(alliance, parking);
-        parkPathFar = getParkPathShootFar(alliance, parking);
+        scorePathClose = getScorePathClose();
+        collectPath = getCollectPath();
+        scorePathFar = getScorePathFar();
+        parkPathClose = getParkPathShootClose(parking);
+        parkPathFar = getParkPathShootFar(parking);
 
         switch (startPosition) {
             case CLOSE:
                 follower.setPose(CLOSE_START_POSE);
                 shootCloseRoutine();
+                break;
             case FAR:
                 follower.setPose(FAR_START_POSE);
                 shootFarRoutine();
+                break;
             case GARDEN:
                 follower.setPose(GARDEN_START_POSE);
                 gardenRoutine();
+                break;
         }
     }
 
@@ -100,7 +103,7 @@ public class AutonomousApp extends CommandOpMode {
 
     public void shootFarRoutine() {
         schedule(new SequentialCommandGroup(
-                new FollowPathCommand(follower, getScoreFarToShootFarPath(alliance)),
+                new FollowPathCommand(follower, getScoreFarToShootFarPath()),
                 new InstantCommand(), // shoot
                 new WaitCommand(1500),
                 new FollowPathCommand(follower, parkPathFar),
@@ -109,11 +112,11 @@ public class AutonomousApp extends CommandOpMode {
 
     public void gardenRoutine() {
         schedule(new SequentialCommandGroup(
-                new FollowPathCommand(follower, getGardenCollectPath(alliance)),
+                new FollowPathCommand(follower, getGardenCollectPath()),
                 new InstantCommand(intake::startTransfer),
                 pulseIntake(4),
                 new InstantCommand(intake::stopTransfer),
-                new FollowPathCommand(follower, getGardenToScoreFarPath(alliance)),
+                new FollowPathCommand(follower, getGardenToScoreFarPath()),
                 new InstantCommand(), // shoot
                 new WaitCommand(1500),
                 new FollowPathCommand(follower, parkPathClose),
@@ -135,12 +138,12 @@ public class AutonomousApp extends CommandOpMode {
         return new Pose(newX, newY, newHeading);
     }
 
-    private Path getScorePathClose(Alliance alliance) {
+    private Path getScorePathClose() {
         return line(CLOSE_START_POSE, SCORE_POSE_CLOSE)
                 .constant(CLOSE_START_POSE);
     }
 
-    private Path getScoreFarToShootFarPath(Alliance alliance) {
+    private Path getScoreFarToShootFarPath() {
         return line(FAR_START_POSE, HIVE_UP_SCORE_POSE)
                 .constant(FAR_START_POSE);
     }
@@ -157,7 +160,7 @@ public class AutonomousApp extends CommandOpMode {
         return null;
     }
 
-    private Path getGardenToScoreFarPath(Alliance alliance) {
+    private Path getGardenToScoreFarPath() {
         return curve(
                         GARDEN_COLLECT_POSE,
                         SCORE_CLOSE_CONTROL_POINT,
@@ -166,12 +169,12 @@ public class AutonomousApp extends CommandOpMode {
                 .constant(GARDEN_COLLECT_POSE);
     }
 
-    private Path getGardenCollectPath(Alliance alliance) {
+    private Path getGardenCollectPath() {
         return line(GARDEN_START_POSE, GARDEN_COLLECT_POSE)
                 .constant(GARDEN_START_POSE);
     }
 
-    private Path getCollectPath(Alliance alliance) {
+    private Path getCollectPath() {
         return curve(
                         SCORE_POSE_CLOSE,
                         COLLECT_CONTROL_POINT,
@@ -185,7 +188,7 @@ public class AutonomousApp extends CommandOpMode {
                         .until(1, Interpolator.constant(COLLECT_POSE)));
     }
 
-    private Path getScorePathFar(Alliance alliance) {
+    private Path getScorePathFar() {
         return curve(
                         COLLECT_POSE,
                         SCORE_CLOSE_CONTROL_POINT,
@@ -200,7 +203,7 @@ public class AutonomousApp extends CommandOpMode {
                                         SCORE_POSE_FAR)));
     }
 
-    private Path getParkPathShootClose(Alliance alliance, Parking parking) {
+    private Path getParkPathShootClose(Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
                 return line(SCORE_POSE_FAR, PARK_POSE_CORNER_SIDE)
@@ -212,19 +215,14 @@ public class AutonomousApp extends CommandOpMode {
         return null;
     }
 
-    private Path getParkPathShootFar(Alliance alliance, Parking parking) {
+    private Path getParkPathShootFar(Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
                 return line(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE)
-                        .linear(
-                                FAR_START_POSE,
-                                PARK_POSE_CORNER_SIDE);
+                        .linear(FAR_START_POSE, PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
                 return line(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE)
-                        .linear(
-                                FAR_START_POSE,
-                                PARK_POSE_FLOWER_SIDE);
-
+                        .linear(FAR_START_POSE, PARK_POSE_FLOWER_SIDE);
         }
         return null;
     }
