@@ -42,9 +42,6 @@ public class Turret extends SubsystemBase {
         super();
         AbsoluteAnalogEncoder encoder = new AbsoluteAnalogEncoder(hardwareMap, ENCODER_NAME);
         turret = new CRServoEx(hardwareMap, TURRET_NAME, encoder, CRServoEx.RunMode.RawPower);
-        turret.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
-        turret.setDistancePerPulse((Math.PI * 2) / (turret.getCPR() * GEAR_RATIO));
-
         turretPID = new PIDController(TURRET_KP, TURRET_KI, TURRET_KD);
         turretPID.setTolerance(TURRET_POSITION_TOLERANCE, TURRET_VELOCITY_TOLERANCE);
 
@@ -95,8 +92,6 @@ public class Turret extends SubsystemBase {
     }
 
     public void resetTurret() {
-        turret.resetEncoder();
-        turret.setRunMode(MotorEx.RunMode.RawPower);
         hasWrappedTarget = false;
         lastWrappedTarget = 0;
     }
@@ -207,7 +202,7 @@ public class Turret extends SubsystemBase {
 
     /** Current turret position in radians. */
     private double getAngle() {
-        return turret.getDistance();
+        return turret.getAbsoluteEncoder().getCurrentPosition();
     }
 
     private void updateTurretPID() {
@@ -225,9 +220,12 @@ public class Turret extends SubsystemBase {
         double staticComp = computeStaticComp(totalRequest);
 
         double desiredVoltage = clampVoltage(totalRequest + staticComp);
-        if (voltage != 0) {
-            turret.set(desiredVoltage / voltage);
+        if (voltage == 0) {
+            turret.set(0);
+            return;
         }
+
+        turret.set(desiredVoltage / voltage);
     }
 
     private boolean shouldDisableTurret() {
@@ -235,7 +233,7 @@ public class Turret extends SubsystemBase {
     }
 
     private double computePID() {
-        double measuredPos = turret.getDistance();
+        double measuredPos = getAngle();
 
         double pid = turretPID.calculate(measuredPos);
         double error = turretPID.getPositionError();
@@ -285,10 +283,9 @@ public class Turret extends SubsystemBase {
 
     private boolean isTurretDamaged() {
         boolean motorTryingToMove = Math.abs(turret.getRawPower()) > STALL_MIN_POWER;
+        boolean turretMoving = Math.abs(turret.getCorrectedVelocity()) > STALL_MIN_VELOCITY;
 
-        boolean turretNotMoving = Math.abs(turret.getCorrectedVelocity()) < STALL_MIN_VELOCITY;
-
-        boolean isStalling = motorTryingToMove && turretNotMoving;
+        boolean isStalling = motorTryingToMove && !turretMoving;
 
         if (isStalling) {
             stallTimer.start();
