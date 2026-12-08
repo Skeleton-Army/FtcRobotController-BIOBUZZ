@@ -15,6 +15,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
+import com.skeletonarmy.marrow.BulkCaching;
 import com.skeletonarmy.marrow.LynxUtil;
 import com.skeletonarmy.marrow.prompts.OptionPrompt;
 import com.skeletonarmy.marrow.prompts.Prompter;
@@ -24,9 +25,10 @@ import org.firstinspires.ftc.teamcode.enums.StartPosition;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 
+@BulkCaching(mode = LynxModule.BulkCachingMode.MANUAL)
 @Autonomous(name = "Autonomous", preselectTeleOp = "TeleOp")
 public class AutonomousApp extends CommandOpMode {
-    private final Prompter PROMPTER = new Prompter(this);
+    private final Prompter prompter = new Prompter(this);
     private Intake intake;
     private Alliance alliance;
     private Parking parking;
@@ -38,8 +40,8 @@ public class AutonomousApp extends CommandOpMode {
     private Path parkPathClose;
     private Path parkPathFar;
 
-    private final Pose SHOOT_CLOSE_START_POSE = new Pose(63.3, 8.8925, Math.toRadians(180));
-    private final Pose SHOOT_FAR_START_POSE = new Pose(63.1075, 135.1075, Math.toRadians(180));
+    private final Pose CLOSE_START_POSE = new Pose(63.3, 8.8925, Math.toRadians(180));
+    private final Pose FAR_START_POSE = new Pose(63.1075, 135.1075, Math.toRadians(180));
     private final Pose GARDEN_START_POSE = new Pose(8.8925, 32.6615, Math.toRadians(-90));
 
     private final Pose SCORE_POSE_CLOSE = new Pose(63.3, 15, Math.toRadians(180));
@@ -56,9 +58,9 @@ public class AutonomousApp extends CommandOpMode {
     private final Pose GARDEN_COLLECT_POSE = new Pose(8.8925, 11.1615, Math.toRadians(-90));
 
     public void afterPromptsInitialize() {
-        parking = PROMPTER.getOrDefault("parking", Parking.CORNER_SIDE);
-        alliance = PROMPTER.getOrDefault("alliance", Alliance.RED);
-        startPosition = PROMPTER.getOrDefault("startPose", StartPosition.SHOOT_CLOSE);
+        parking = prompter.getOrDefault("parking", Parking.CORNER_SIDE);
+        alliance = prompter.getOrDefault("alliance", Alliance.RED);
+        startPosition = prompter.getOrDefault("startPose", StartPosition.CLOSE);
 
         scorePathClose = getScorePathClose(alliance);
         collectPath = getCollectPath(alliance);
@@ -66,15 +68,16 @@ public class AutonomousApp extends CommandOpMode {
         parkPathClose = getParkPathShootClose(alliance, parking);
         parkPathFar = getParkPathShootFar(alliance, parking);
 
-        if (startPosition == StartPosition.SHOOT_CLOSE) {
-            follower.setPose(changeAlliance(SHOOT_CLOSE_START_POSE, alliance));
-            shootCloseRoutine();
-        } else if (startPosition == StartPosition.SHOOT_FAR) {
-            follower.setPose(changeAlliance(SHOOT_FAR_START_POSE, alliance));
-            shootFarRoutine();
-        } else if (startPosition == StartPosition.GARDEN) {
-            follower.setPose(changeAlliance(GARDEN_START_POSE, alliance));
-            gardenRoutine();
+        switch (startPosition) {
+            case CLOSE:
+                follower.setPose(changeAlliance(CLOSE_START_POSE, alliance));
+                shootCloseRoutine();
+            case FAR:
+                follower.setPose(changeAlliance(FAR_START_POSE, alliance));
+                shootFarRoutine();
+            case GARDEN:
+                follower.setPose(changeAlliance(GARDEN_START_POSE, alliance));
+                gardenRoutine();
         }
     }
 
@@ -133,26 +136,27 @@ public class AutonomousApp extends CommandOpMode {
     }
 
     private Path getScorePathClose(Alliance alliance) {
-        return line(changeAlliance(SHOOT_CLOSE_START_POSE, alliance), changeAlliance(SCORE_POSE_CLOSE, alliance))
-                .constant(changeAlliance(SHOOT_CLOSE_START_POSE, alliance));
+        return line(changeAlliance(CLOSE_START_POSE, alliance), changeAlliance(SCORE_POSE_CLOSE, alliance))
+                .constant(changeAlliance(CLOSE_START_POSE, alliance));
     }
 
     private Path getScoreFarToShootFarPath(Alliance alliance) {
-        return line(changeAlliance(SHOOT_FAR_START_POSE, alliance), changeAlliance(HIVE_UP_SCORE_POSE, alliance))
-                .constant(changeAlliance(SHOOT_FAR_START_POSE, alliance));
+        return line(changeAlliance(FAR_START_POSE, alliance), changeAlliance(HIVE_UP_SCORE_POSE, alliance))
+                .constant(changeAlliance(FAR_START_POSE, alliance));
     }
 
     private Path getShootFarToParkPath(Alliance alliance, Parking parking) {
-        if (parking == Parking.CORNER_SIDE) {
-            return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
-                    .linear(
-                            changeAlliance(HIVE_UP_SCORE_POSE, alliance),
-                            changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
-        } else if (parking == Parking.FLOWER_SIDE) {
-            return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
-                    .linear(
-                            changeAlliance(HIVE_UP_SCORE_POSE, alliance),
-                            changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
+        switch (parking) {
+            case CORNER_SIDE:
+                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
+                        .linear(
+                                changeAlliance(HIVE_UP_SCORE_POSE, alliance),
+                                changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
+            case FLOWER_SIDE:
+                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
+                        .linear(
+                                changeAlliance(HIVE_UP_SCORE_POSE, alliance),
+                                changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
         }
         return null;
     }
@@ -201,27 +205,30 @@ public class AutonomousApp extends CommandOpMode {
     }
 
     private Path getParkPathShootClose(Alliance alliance, Parking parking) {
-        if (parking == Parking.CORNER_SIDE) {
-            return line(changeAlliance(SCORE_POSE_FAR, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
-                    .constant(changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
-        } else if (parking == Parking.FLOWER_SIDE) {
-            return line(changeAlliance(SCORE_POSE_FAR, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
-                    .linear(changeAlliance(COLLECT_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
+        switch (parking) {
+            case CORNER_SIDE:
+                return line(changeAlliance(SCORE_POSE_FAR, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
+                        .constant(changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
+            case FLOWER_SIDE:
+                return line(changeAlliance(SCORE_POSE_FAR, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
+                        .linear(changeAlliance(COLLECT_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
         }
         return null;
     }
 
     private Path getParkPathShootFar(Alliance alliance, Parking parking) {
-        if (parking == Parking.CORNER_SIDE) {
-            return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
-                    .linear(
-                            changeAlliance(SHOOT_FAR_START_POSE, alliance),
-                            changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
-        } else if (parking == Parking.FLOWER_SIDE) {
-            return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
-                    .linear(
-                            changeAlliance(SHOOT_FAR_START_POSE, alliance),
-                            changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
+        switch (parking) {
+            case CORNER_SIDE:
+                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
+                        .linear(
+                                changeAlliance(FAR_START_POSE, alliance),
+                                changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
+            case FLOWER_SIDE:
+                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
+                        .linear(
+                                changeAlliance(FAR_START_POSE, alliance),
+                                changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
+
         }
         return null;
     }
@@ -240,13 +247,12 @@ public class AutonomousApp extends CommandOpMode {
 
     @Override
     public void initialize() {
-        PROMPTER.prompt("alliance", new OptionPrompt<>("SELECT ALLIANCE", Alliance.class))
+        prompter.prompt("alliance", new OptionPrompt<>("SELECT ALLIANCE", Alliance.class))
                 .prompt("startPose", new OptionPrompt<>("SELECT START POSE", StartPosition.class))
                 .prompt("parking", new OptionPrompt<>("SELECT PARKING LOCATION", Parking.class))
                 .onComplete(this::afterPromptsInitialize)
                 .showSummary();
 
-        LynxUtil.setBulkCachingMode(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         follower = Constants.create(hardwareMap);
@@ -256,7 +262,7 @@ public class AutonomousApp extends CommandOpMode {
 
     @Override
     public void initialize_loop() {
-        PROMPTER.run();
+        prompter.run();
     }
 
     @Override
