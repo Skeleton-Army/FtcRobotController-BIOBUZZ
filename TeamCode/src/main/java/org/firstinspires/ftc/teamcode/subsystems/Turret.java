@@ -307,7 +307,7 @@ public class Turret extends SubsystemBase {
 
     private boolean isTurretDamaged() {
         boolean motorTryingToMove = Math.abs(turret.getRawPower()) > STALL_MIN_POWER;
-        boolean turretMoving = Math.abs(turret.getCorrectedVelocity()) > STALL_MIN_VELOCITY;
+        boolean turretMoving = Math.abs(turret.getAbsoluteEncoder().getVelocity()) > STALL_MIN_VELOCITY;
 
         boolean isStalling = motorTryingToMove && !turretMoving;
 
