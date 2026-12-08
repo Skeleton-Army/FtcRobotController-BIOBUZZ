@@ -70,13 +70,13 @@ public class AutonomousApp extends CommandOpMode {
 
         switch (startPosition) {
             case CLOSE:
-                follower.setPose(changeAlliance(CLOSE_START_POSE, alliance));
+                follower.setPose(CLOSE_START_POSE);
                 shootCloseRoutine();
             case FAR:
-                follower.setPose(changeAlliance(FAR_START_POSE, alliance));
+                follower.setPose(FAR_START_POSE);
                 shootFarRoutine();
             case GARDEN:
-                follower.setPose(changeAlliance(GARDEN_START_POSE, alliance));
+                follower.setPose(GARDEN_START_POSE);
                 gardenRoutine();
         }
     }
@@ -136,82 +136,78 @@ public class AutonomousApp extends CommandOpMode {
     }
 
     private Path getScorePathClose(Alliance alliance) {
-        return line(changeAlliance(CLOSE_START_POSE, alliance), changeAlliance(SCORE_POSE_CLOSE, alliance))
-                .constant(changeAlliance(CLOSE_START_POSE, alliance));
+        return line(CLOSE_START_POSE, SCORE_POSE_CLOSE)
+                .constant(CLOSE_START_POSE);
     }
 
     private Path getScoreFarToShootFarPath(Alliance alliance) {
-        return line(changeAlliance(FAR_START_POSE, alliance), changeAlliance(HIVE_UP_SCORE_POSE, alliance))
-                .constant(changeAlliance(FAR_START_POSE, alliance));
+        return line(FAR_START_POSE, HIVE_UP_SCORE_POSE)
+                .constant(FAR_START_POSE);
     }
 
     private Path getShootFarToParkPath(Alliance alliance, Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
-                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
-                        .linear(
-                                changeAlliance(HIVE_UP_SCORE_POSE, alliance),
-                                changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
+                return line(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE)
+                        .linear(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
-                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
-                        .linear(
-                                changeAlliance(HIVE_UP_SCORE_POSE, alliance),
-                                changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
+                return line(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE)
+                        .linear(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE);
         }
         return null;
     }
 
     private Path getGardenToScoreFarPath(Alliance alliance) {
         return curve(
-                        changeAlliance(GARDEN_COLLECT_POSE, alliance),
-                        changeAlliance(SCORE_CLOSE_CONTROL_POINT, alliance),
-                        changeAlliance(SCORE_FAR_CONTROL_POINT, alliance),
-                        changeAlliance(SCORE_POSE_FAR, alliance))
-                .constant(changeAlliance(GARDEN_COLLECT_POSE, alliance));
+                        GARDEN_COLLECT_POSE,
+                        SCORE_CLOSE_CONTROL_POINT,
+                        SCORE_FAR_CONTROL_POINT,
+                        SCORE_POSE_FAR)
+                .constant(GARDEN_COLLECT_POSE);
     }
 
     private Path getGardenCollectPath(Alliance alliance) {
-        return line(changeAlliance(GARDEN_START_POSE, alliance), changeAlliance(GARDEN_COLLECT_POSE, alliance))
-                .constant(changeAlliance(GARDEN_START_POSE, alliance));
+        return line(GARDEN_START_POSE, GARDEN_COLLECT_POSE)
+                .constant(GARDEN_START_POSE);
     }
 
     private Path getCollectPath(Alliance alliance) {
         return curve(
-                        changeAlliance(SCORE_POSE_CLOSE, alliance),
-                        changeAlliance(COLLECT_CONTROL_POINT, alliance),
-                        changeAlliance(COLLECT_POSE, alliance))
+                        SCORE_POSE_CLOSE,
+                        COLLECT_CONTROL_POINT,
+                        COLLECT_POSE)
                 .heading(Interpolator.piecewise()
                         .until(
                                 0.7,
                                 Interpolator.linear(
-                                        changeAlliance(SCORE_POSE_CLOSE, alliance),
-                                        changeAlliance(COLLECT_POSE, alliance)))
-                        .until(1, Interpolator.constant(changeAlliance(COLLECT_POSE, alliance))));
+                                        SCORE_POSE_CLOSE,
+                                        COLLECT_POSE))
+                        .until(1, Interpolator.constant(COLLECT_POSE)));
     }
 
     private Path getScorePathFar(Alliance alliance) {
         return curve(
-                        changeAlliance(COLLECT_POSE, alliance),
-                        changeAlliance(SCORE_CLOSE_CONTROL_POINT, alliance),
-                        changeAlliance(SCORE_FAR_CONTROL_POINT, alliance),
-                        changeAlliance(SCORE_POSE_FAR, alliance))
+                        COLLECT_POSE,
+                        SCORE_CLOSE_CONTROL_POINT,
+                        SCORE_FAR_CONTROL_POINT,
+                        SCORE_POSE_FAR)
                 .heading(Interpolator.piecewise()
-                        .until(0.35, Interpolator.constant(changeAlliance(COLLECT_POSE, alliance)))
+                        .until(0.35, Interpolator.constant(COLLECT_POSE))
                         .until(
                                 1.0000,
                                 Interpolator.linear(
-                                        changeAlliance(COLLECT_POSE, alliance),
-                                        changeAlliance(SCORE_POSE_FAR, alliance))));
+                                        COLLECT_POSE,
+                                        SCORE_POSE_FAR)));
     }
 
     private Path getParkPathShootClose(Alliance alliance, Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
-                return line(changeAlliance(SCORE_POSE_FAR, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
-                        .constant(changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
+                return line(SCORE_POSE_FAR, PARK_POSE_CORNER_SIDE)
+                        .constant(PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
-                return line(changeAlliance(SCORE_POSE_FAR, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
-                        .linear(changeAlliance(COLLECT_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
+                return line(SCORE_POSE_FAR, PARK_POSE_FLOWER_SIDE)
+                        .linear(COLLECT_POSE, PARK_POSE_FLOWER_SIDE);
         }
         return null;
     }
@@ -219,15 +215,15 @@ public class AutonomousApp extends CommandOpMode {
     private Path getParkPathShootFar(Alliance alliance, Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
-                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_CORNER_SIDE, alliance))
+                return line(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE)
                         .linear(
-                                changeAlliance(FAR_START_POSE, alliance),
-                                changeAlliance(PARK_POSE_CORNER_SIDE, alliance));
+                                FAR_START_POSE,
+                                PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
-                return line(changeAlliance(HIVE_UP_SCORE_POSE, alliance), changeAlliance(PARK_POSE_FLOWER_SIDE, alliance))
+                return line(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE)
                         .linear(
-                                changeAlliance(FAR_START_POSE, alliance),
-                                changeAlliance(PARK_POSE_FLOWER_SIDE, alliance));
+                                FAR_START_POSE,
+                                PARK_POSE_FLOWER_SIDE);
 
         }
         return null;
@@ -272,7 +268,7 @@ public class AutonomousApp extends CommandOpMode {
 
         follower.update();
 
-        Pose currentPose = follower.pose();
+        Pose currentPose = changeAlliance(follower.pose(), alliance);
         telemetry.addData("X", currentPose.x());
         telemetry.addData("Y", currentPose.y());
         telemetry.addData("Heading (deg)", Math.toDegrees(currentPose.heading()));
