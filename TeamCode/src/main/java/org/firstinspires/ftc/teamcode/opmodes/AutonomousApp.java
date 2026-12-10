@@ -38,13 +38,13 @@ public class AutonomousApp extends CommandOpMode {
     private Path parkPathClose;
     private Path parkPathFar;
 
-    private final Pose CLOSE_START_POSE = new Pose(63.3, 8.8925, Math.toRadians(180));
-    private final Pose FAR_START_POSE = new Pose(63.1075, 135.1075, Math.toRadians(180));
-    private final Pose GARDEN_START_POSE = new Pose(8.8925, 32.6615, Math.toRadians(-90));
+    private final double HALF_ROBOT_INTAKE_LENGTH = 16.3; //inches
+    private final double HALF_ROBOT_SIDE_LENGTH = 17.3; //inches
+    private final Pose CLOSE_START_POSE = new Pose(72-HALF_ROBOT_SIDE_LENGTH, HALF_ROBOT_INTAKE_LENGTH, Math.toRadians(180));
+    private final Pose FAR_START_POSE = new Pose(72-HALF_ROBOT_SIDE_LENGTH, 144-HALF_ROBOT_INTAKE_LENGTH, Math.toRadians(180));
+    private final Pose GARDEN_START_POSE = new Pose(HALF_ROBOT_INTAKE_LENGTH, 24+HALF_ROBOT_SIDE_LENGTH, Math.toRadians(-90));
 
-    private final Pose SCORE_POSE_CLOSE = new Pose(63.3, 15, Math.toRadians(180));
-    private final Pose COLLECT_POSE = new Pose(13.5, 11.5, Math.toRadians(-95));
-    private final Pose COLLECT_CONTROL_POINT = new Pose(30, 52, 0);
+    private final Pose COLLECT_POSE = new Pose(HALF_ROBOT_SIDE_LENGTH, HALF_ROBOT_INTAKE_LENGTH, Math.toRadians(180));
     private final Pose SCORE_POSE_FAR = new Pose(49, 120, Math.toRadians(-125));
     private final Pose SCORE_CLOSE_CONTROL_POINT = new Pose(20, 67); // new Pose(35, 53);
     private final Pose SCORE_FAR_CONTROL_POINT = new Pose(10.4, 64); // new Pose(22, 120);
@@ -53,14 +53,14 @@ public class AutonomousApp extends CommandOpMode {
 
     private final Pose HIVE_UP_SCORE_POSE = new Pose(63.1075, 125, Math.toRadians(180));
 
-    private final Pose GARDEN_COLLECT_POSE = new Pose(8.8925, 11.1615, Math.toRadians(-90));
+    private final Pose GARDEN_COLLECT_POSE = new Pose(HALF_ROBOT_INTAKE_LENGTH, HALF_ROBOT_SIDE_LENGTH, Math.toRadians(-90));
+    private final Pose GARDEN_SCORE_POSE = new Pose(24+HALF_ROBOT_INTAKE_LENGTH, 24+HALF_ROBOT_SIDE_LENGTH, Math.toRadians(-90));
 
     public void afterPromptsInitialize() {
         Parking parking = prompter.getOrDefault("parking", Parking.CORNER_SIDE);
         alliance = prompter.getOrDefault("alliance", Alliance.RED);
         StartPosition startPosition = prompter.getOrDefault("startPose", StartPosition.CLOSE);
 
-        scorePathClose = getScorePathClose();
         collectPath = getCollectPath();
         scorePathFar = getScorePathFar();
         parkPathClose = getParkPathShootClose(parking);
@@ -109,6 +109,8 @@ public class AutonomousApp extends CommandOpMode {
 
     public void gardenRoutine() {
         schedule(new SequentialCommandGroup(
+                new FollowPathCommand(follower, getGardenCloseScorePath()),
+                new InstantCommand(), // shoot
                 new FollowPathCommand(follower, getGardenCollectPath()),
                 new InstantCommand(intake::intake),
                 new WaitCommand(500),
@@ -133,10 +135,6 @@ public class AutonomousApp extends CommandOpMode {
         double newHeading = pose.heading() - Math.toRadians(180);
 
         return new Pose(newX, newY, newHeading);
-    }
-
-    private Path getScorePathClose() {
-        return line(CLOSE_START_POSE, SCORE_POSE_CLOSE).constant(CLOSE_START_POSE);
     }
 
     private Path getScoreFarToShootFarPath() {
@@ -164,11 +162,17 @@ public class AutonomousApp extends CommandOpMode {
         return line(GARDEN_START_POSE, GARDEN_COLLECT_POSE).constant(GARDEN_START_POSE);
     }
 
+    private Path getGardenCloseScorePath() {
+        return line(GARDEN_COLLECT_POSE, GARDEN_SCORE_POSE).constant(GARDEN_SCORE_POSE);
+    }
+
+    private Path getGardenScoreToCollectPath() {
+        return curve(GARDEN_SCORE_POSE, GARDEN_START_POSE, GARDEN_COLLECT_POSE).constant(GARDEN_COLLECT_POSE);
+    }
+
     private Path getCollectPath() {
-        return curve(SCORE_POSE_CLOSE, COLLECT_CONTROL_POINT, COLLECT_POSE)
-                .heading(Interpolator.piecewise()
-                        .until(0.7, Interpolator.linear(SCORE_POSE_CLOSE, COLLECT_POSE))
-                        .until(1, Interpolator.constant(COLLECT_POSE)));
+        return line(CLOSE_START_POSE, COLLECT_POSE)
+                .constant(COLLECT_POSE);
     }
 
     private Path getScorePathFar() {
