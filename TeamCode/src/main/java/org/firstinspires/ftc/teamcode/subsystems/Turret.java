@@ -26,6 +26,7 @@ public class Turret extends SubsystemBase {
     private double filteredTargetAccel = 0;
     private double targetVel = 0;
     private double lastTargetAngle = 0;
+    private double stallVelocity = 0;
     private long lastTargetUpdateTime = 0;
     private boolean emergencyStop = false;
     private double voltage;
@@ -33,16 +34,20 @@ public class Turret extends SubsystemBase {
     private double lastRawAngle = 0;
     private double accumulatedAngle = 0;
     private boolean hasLastRawAngle = false;
+    private double lastEncoderPos = 0;
+    private long lastEncoderTime = 0;
+    private boolean hasLastEncoderSample = false;
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
     private Pose targetPose;
     private final CRServoEx turret;
     private final PIDController turretPID;
     private final Supplier<Pose> poseSupplier;
+    private final AbsoluteAnalogEncoder encoder;
 
     public Turret(final HardwareMap hardwareMap, final Supplier<Pose> poseSupplier) {
         super();
-        AbsoluteAnalogEncoder encoder = new AbsoluteAnalogEncoder(hardwareMap, ENCODER_NAME);
+        encoder = new AbsoluteAnalogEncoder(hardwareMap, ENCODER_NAME);
         turret = new CRServoEx(hardwareMap, TURRET_NAME, encoder, CRServoEx.RunMode.RawPower);
         turretPID = new PIDController(TURRET_KP, TURRET_KI, TURRET_KD);
         turretPID.setTolerance(TURRET_POSITION_TOLERANCE, TURRET_VELOCITY_TOLERANCE);
@@ -97,6 +102,8 @@ public class Turret extends SubsystemBase {
         hasWrappedTarget = false;
         lastWrappedTarget = 0;
         hasLastRawAngle = false;
+        hasLastEncoderSample = false;
+        stallVelocity = 0;
     }
 
     public void disable() {
@@ -210,7 +217,7 @@ public class Turret extends SubsystemBase {
 
     /** Current turret position in radians. */
     private double getAngle() {
-        double rawAngle = turret.getAbsoluteEncoder().getCurrentPosition();
+        double rawAngle = encoder.getCurrentPosition();
 
         if (!isInfinite) {
             return Angle.normalizeSigned(rawAngle);
@@ -306,8 +313,25 @@ public class Turret extends SubsystemBase {
     }
 
     private boolean isTurretDamaged() {
+        long now = System.nanoTime();
+        double pos = encoder.getCurrentPosition();
+
+        if (!hasLastEncoderSample) {
+            lastEncoderPos = pos;
+            lastEncoderTime = now;
+            hasLastEncoderSample = true;
+            stallVelocity = 0;
+        }
+
+        double dt = (now - lastEncoderTime) / 1e9;
+        if (dt > MIN_UPDATE_DT) {
+            stallVelocity = Angle.normalizeSigned(pos - lastEncoderPos) / dt;
+            lastEncoderPos = pos;
+            lastEncoderTime = now;
+        }
+
         boolean motorTryingToMove = Math.abs(turret.getRawPower()) > STALL_MIN_POWER;
-        boolean turretMoving = Math.abs(turret.getAbsoluteEncoder().getVelocity()) > STALL_MIN_VELOCITY;
+        boolean turretMoving = Math.abs(stallVelocity) > STALL_MIN_VELOCITY;
 
         boolean isStalling = motorTryingToMove && !turretMoving;
 
