@@ -31,8 +31,6 @@ public class AutonomousApp extends CommandOpMode {
     private final Prompter prompter = new Prompter(this);
     private Intake intake;
     private Alliance alliance;
-    private Parking parking;
-    private StartPosition startPosition;
     private Follower follower;
     private Path scorePathClose;
     private Path collectPath;
@@ -58,9 +56,9 @@ public class AutonomousApp extends CommandOpMode {
     private final Pose GARDEN_COLLECT_POSE = new Pose(8.8925, 11.1615, Math.toRadians(-90));
 
     public void afterPromptsInitialize() {
-        parking = prompter.getOrDefault("parking", Parking.CORNER_SIDE);
+        Parking parking = prompter.getOrDefault("parking", Parking.CORNER_SIDE);
         alliance = prompter.getOrDefault("alliance", Alliance.RED);
-        startPosition = prompter.getOrDefault("startPose", StartPosition.CLOSE);
+        StartPosition startPosition = prompter.getOrDefault("startPose", StartPosition.CLOSE);
 
         scorePathClose = getScorePathClose();
         collectPath = getCollectPath();
@@ -145,7 +143,7 @@ public class AutonomousApp extends CommandOpMode {
         return line(FAR_START_POSE, HIVE_UP_SCORE_POSE).constant(FAR_START_POSE);
     }
 
-    private Path getShootFarToParkPath(Alliance alliance, Parking parking) {
+    private Path getShootFarToParkPath(Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
                 return line(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE)
