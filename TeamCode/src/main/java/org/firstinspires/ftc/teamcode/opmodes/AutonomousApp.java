@@ -90,10 +90,9 @@ public class AutonomousApp extends CommandOpMode {
                 new InstantCommand(), // Shoot
                 new WaitCommand(2000),
                 new FollowPathCommand(follower, collectPath),
-                // new InstantCommand(intake::startTransfer),
-                // pulseIntake(4),
-                // new InstantCommand(intake::stopTransfer),
-
+                new InstantCommand(intake::intake),
+                new WaitCommand(500),
+                new InstantCommand(intake::stop),
                 new FollowPathCommand(follower, scorePathFar),
                 new InstantCommand(), // shoot
                 new WaitCommand(1500),
@@ -113,9 +112,9 @@ public class AutonomousApp extends CommandOpMode {
     public void gardenRoutine() {
         schedule(new SequentialCommandGroup(
                 new FollowPathCommand(follower, getGardenCollectPath()),
-                new InstantCommand(intake::startTransfer),
-                pulseIntake(4),
-                new InstantCommand(intake::stopTransfer),
+                new InstantCommand(intake::intake),
+                new WaitCommand(500),
+                new InstantCommand(intake::stop),
                 new FollowPathCommand(follower, getGardenToScoreFarPath()),
                 new InstantCommand(), // shoot
                 new WaitCommand(1500),
@@ -139,13 +138,11 @@ public class AutonomousApp extends CommandOpMode {
     }
 
     private Path getScorePathClose() {
-        return line(CLOSE_START_POSE, SCORE_POSE_CLOSE)
-                .constant(CLOSE_START_POSE);
+        return line(CLOSE_START_POSE, SCORE_POSE_CLOSE).constant(CLOSE_START_POSE);
     }
 
     private Path getScoreFarToShootFarPath() {
-        return line(FAR_START_POSE, HIVE_UP_SCORE_POSE)
-                .constant(FAR_START_POSE);
+        return line(FAR_START_POSE, HIVE_UP_SCORE_POSE).constant(FAR_START_POSE);
     }
 
     private Path getShootFarToParkPath(Alliance alliance, Parking parking) {
@@ -161,56 +158,34 @@ public class AutonomousApp extends CommandOpMode {
     }
 
     private Path getGardenToScoreFarPath() {
-        return curve(
-                        GARDEN_COLLECT_POSE,
-                        SCORE_CLOSE_CONTROL_POINT,
-                        SCORE_FAR_CONTROL_POINT,
-                        SCORE_POSE_FAR)
+        return curve(GARDEN_COLLECT_POSE, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
                 .constant(GARDEN_COLLECT_POSE);
     }
 
     private Path getGardenCollectPath() {
-        return line(GARDEN_START_POSE, GARDEN_COLLECT_POSE)
-                .constant(GARDEN_START_POSE);
+        return line(GARDEN_START_POSE, GARDEN_COLLECT_POSE).constant(GARDEN_START_POSE);
     }
 
     private Path getCollectPath() {
-        return curve(
-                        SCORE_POSE_CLOSE,
-                        COLLECT_CONTROL_POINT,
-                        COLLECT_POSE)
+        return curve(SCORE_POSE_CLOSE, COLLECT_CONTROL_POINT, COLLECT_POSE)
                 .heading(Interpolator.piecewise()
-                        .until(
-                                0.7,
-                                Interpolator.linear(
-                                        SCORE_POSE_CLOSE,
-                                        COLLECT_POSE))
+                        .until(0.7, Interpolator.linear(SCORE_POSE_CLOSE, COLLECT_POSE))
                         .until(1, Interpolator.constant(COLLECT_POSE)));
     }
 
     private Path getScorePathFar() {
-        return curve(
-                        COLLECT_POSE,
-                        SCORE_CLOSE_CONTROL_POINT,
-                        SCORE_FAR_CONTROL_POINT,
-                        SCORE_POSE_FAR)
+        return curve(COLLECT_POSE, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
                 .heading(Interpolator.piecewise()
                         .until(0.35, Interpolator.constant(COLLECT_POSE))
-                        .until(
-                                1.0000,
-                                Interpolator.linear(
-                                        COLLECT_POSE,
-                                        SCORE_POSE_FAR)));
+                        .until(1.0000, Interpolator.linear(COLLECT_POSE, SCORE_POSE_FAR)));
     }
 
     private Path getParkPathShootClose(Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
-                return line(SCORE_POSE_FAR, PARK_POSE_CORNER_SIDE)
-                        .constant(PARK_POSE_CORNER_SIDE);
+                return line(SCORE_POSE_FAR, PARK_POSE_CORNER_SIDE).constant(PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
-                return line(SCORE_POSE_FAR, PARK_POSE_FLOWER_SIDE)
-                        .linear(COLLECT_POSE, PARK_POSE_FLOWER_SIDE);
+                return line(SCORE_POSE_FAR, PARK_POSE_FLOWER_SIDE).linear(COLLECT_POSE, PARK_POSE_FLOWER_SIDE);
         }
         return null;
     }
@@ -218,11 +193,9 @@ public class AutonomousApp extends CommandOpMode {
     private Path getParkPathShootFar(Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
-                return line(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE)
-                        .linear(FAR_START_POSE, PARK_POSE_CORNER_SIDE);
+                return line(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE).linear(FAR_START_POSE, PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
-                return line(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE)
-                        .linear(FAR_START_POSE, PARK_POSE_FLOWER_SIDE);
+                return line(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE).linear(FAR_START_POSE, PARK_POSE_FLOWER_SIDE);
         }
         return null;
     }
@@ -231,9 +204,9 @@ public class AutonomousApp extends CommandOpMode {
         SequentialCommandGroup group = new SequentialCommandGroup();
         for (int i = 0; i < pulses; i++) {
             group.addCommands(
-                    new InstantCommand(intake::startIntake),
+                    new InstantCommand(intake::intake),
                     new WaitCommand(500),
-                    new InstantCommand(intake::stopIntake),
+                    new InstantCommand(intake::stop),
                     new WaitCommand(500));
         }
         return group;
@@ -250,7 +223,6 @@ public class AutonomousApp extends CommandOpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         follower = Constants.create(hardwareMap);
-
         intake = new Intake(hardwareMap);
     }
 
