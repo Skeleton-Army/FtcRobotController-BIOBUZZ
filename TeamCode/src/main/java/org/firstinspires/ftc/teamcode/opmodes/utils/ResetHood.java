@@ -8,13 +8,14 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import org.firstinspires.ftc.teamcode.config.shooter.pollen.PollenHoodConfig;
 
 @Utility
+@Deprecated
 public class ResetHood extends CommandOpMode {
     private ServoEx hood;
     private GamepadEx gamepadEx;
 
     @Override
     public void initialize() {
-        this.hood = new ServoEx(hardwareMap, "hood");
+        this.hood = new ServoEx(hardwareMap, "pollenHood");
         this.gamepadEx = new GamepadEx(gamepad1);
         gamepadEx.getGamepadButton(GamepadKeys.Button.A).whenActive(() -> hood.set(PollenHoodConfig.HOOD_POSSIBLE_MIN));
         gamepadEx.getGamepadButton(GamepadKeys.Button.B).whenActive(() -> hood.set(PollenHoodConfig.HOOD_POSSIBLE_MAX));
