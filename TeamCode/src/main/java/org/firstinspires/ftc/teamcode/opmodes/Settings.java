@@ -9,5 +9,6 @@ public class Settings extends SettingsOpMode {
     @Override
     public void defineSettings() {
         add("debug_mode", "Debug Mode", new BooleanPrompt("Enable debug mode?", false));
+        add("infinite_turret", "Infinite Turret", new BooleanPrompt("Enable infinite turret?", true));
     }
 }

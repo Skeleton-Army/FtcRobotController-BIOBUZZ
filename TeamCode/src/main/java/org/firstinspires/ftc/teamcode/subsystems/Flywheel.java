@@ -29,7 +29,7 @@ public class Flywheel extends SubsystemBase {
     private final MovingAverage filteredRPM = new MovingAverage(RPM_WINDOW_SIZE);
     private double lastFilteredRPM = 0;
     private long lastFilteredRPMTime = 0;
-    private double filteredRPMAccel = 0;
+    private double filteredRPMAccel = 0; // RPM/s, derived from filteredRPM
     private boolean disabled = false;
     private boolean emergencyStop = false;
 
