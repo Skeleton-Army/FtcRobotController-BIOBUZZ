@@ -3,9 +3,10 @@ package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
 
 public class NectarHoodConfig implements HoodConfig {
+    public static String NAME = "nectarHood";
     @Override
     public String getHoodName() {
-        return "";
+        return NAME;
     }
 
     @Override

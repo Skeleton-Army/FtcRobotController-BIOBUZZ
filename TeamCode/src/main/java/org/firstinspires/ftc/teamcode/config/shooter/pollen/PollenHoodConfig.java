@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
 
 @Config
 public class PollenHoodConfig implements HoodConfig {
-    public static String HOOD_NAME = "hood";
+    public static String HOOD_NAME = "pollenHood";
     public static boolean HOOD_INVERTED = true;
 
     public static double HOOD_POSSIBLE_MIN = 0.2;
