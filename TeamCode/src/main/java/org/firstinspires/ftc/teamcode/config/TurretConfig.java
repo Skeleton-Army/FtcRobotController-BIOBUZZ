@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.config.Config;
 public class TurretConfig {
     public static String TURRET_NAME = "turret";
     public static String ENCODER_NAME = ""; // TODO: change to actual encoder name
-    public static double GEAR_RATIO = (double) 111 / 11; // TODO: change to actual gear ratio
+    public static double GEAR_RATIO = (double) 170 / 38;
     public static double ENCODER_CPR = 8192;
 
     // --- PID ---
