@@ -8,11 +8,11 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDController;
-import com.seattlesolvers.solverslib.hardware.AbsoluteAnalogEncoder;
-import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
+import com.seattlesolvers.solverslib.hardware.motors.CRServo;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
+import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.MathUtils;
 import com.skeletonarmy.marrow.TimerEx;
-import com.skeletonarmy.marrow.settings.Settings;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -30,7 +30,6 @@ public class Turret extends SubsystemBase {
     private long lastTargetUpdateTime = 0;
     private boolean emergencyStop = false;
     private double voltage;
-    private final boolean isInfinite;
     private double lastRawAngle = 0;
     private double accumulatedAngle = 0;
     private boolean hasLastRawAngle = false;
@@ -63,8 +62,6 @@ public class Turret extends SubsystemBase {
 
         startupTimer = new TimerEx(TimeUnit.SECONDS);
         stallTimer = new TimerEx(TimeUnit.SECONDS);
-
-        isInfinite = Settings.get("infinite_turret", false);
     }
 
     @Override
@@ -189,7 +186,7 @@ public class Turret extends SubsystemBase {
             double current, double target, double min, double max, boolean wrap, double lastCommanded) {
         double closest = current + MathUtils.normalizeAngle(target - current, false, AngleUnit.RADIANS);
 
-        if (isInfinite) {
+        if (IS_TURRET_INFINITE) {
             min = Double.NEGATIVE_INFINITY;
             max = Double.POSITIVE_INFINITY;
         }
@@ -222,7 +219,7 @@ public class Turret extends SubsystemBase {
     private double getAngle() {
         double rawAngle = encoder.getDistance();
 
-        if (!isInfinite) {
+        if (!IS_TURRET_INFINITE) {
             return Angle.normalizeSigned(rawAngle);
         }
 
@@ -307,7 +304,7 @@ public class Turret extends SubsystemBase {
 
         double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
 
-        double wrapped = wrapToTarget(lastCmd, targetAngleRad, TURRET_MIN, TURRET_MAX, !isInfinite, lastCmd);
+        double wrapped = wrapToTarget(lastCmd, targetAngleRad, TURRET_MIN, TURRET_MAX, !IS_TURRET_INFINITE, lastCmd);
 
         lastWrappedTarget = wrapped;
         hasWrappedTarget = true;

@@ -28,6 +28,7 @@ public class TurretConfig {
     // --- Range / wrapping ---
     public static double TURRET_MIN = Math.toRadians(-90);
     public static double TURRET_MAX = Math.toRadians(90);
+    public static boolean IS_TURRET_INFINITE = true;
 
     // --- Tolerance ---
     public static double TURRET_POSITION_TOLERANCE = 0.02;
