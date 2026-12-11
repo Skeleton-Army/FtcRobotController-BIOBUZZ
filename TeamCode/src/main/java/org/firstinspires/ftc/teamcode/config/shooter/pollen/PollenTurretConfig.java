@@ -42,6 +42,13 @@ public class PollenTurretConfig implements TurretConfig {
     public String getTurretName() {
         return TURRET_NAME;
     }
+
+    @Override
+    @Deprecated
+    public Motor.GoBILDA getTurretMotor() {
+        return Motor.GoBILDA.RPM_1150;
+    }
+
     @Override
     public double getGearRatio() {
         return GEAR_RATIO;

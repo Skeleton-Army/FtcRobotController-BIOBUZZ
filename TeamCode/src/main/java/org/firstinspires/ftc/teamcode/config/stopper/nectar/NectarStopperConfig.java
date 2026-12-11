@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.config.stopper.nectar;
 
 import com.acmerobotics.dashboard.config.Config;
-
 import org.firstinspires.ftc.teamcode.config.stopper.StopperConfig;
 
 @Config

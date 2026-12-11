@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
 public class NectarFlywheelConfig implements FlywheelConfig {
     public static String NAME = "nectarFlywheel";
     public static Motor.GoBILDA MOTOR_TYPE = Motor.GoBILDA.BARE;
+
     @Override
     public String getFlywheelName() {
         return NAME;
