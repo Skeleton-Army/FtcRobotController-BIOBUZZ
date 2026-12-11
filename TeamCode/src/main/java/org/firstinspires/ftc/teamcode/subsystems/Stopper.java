@@ -1,29 +1,28 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.config.StopperConfig.BLOCK_POS;
-import static org.firstinspires.ftc.teamcode.config.StopperConfig.RELEASE_POS;
-import static org.firstinspires.ftc.teamcode.config.StopperConfig.STOPPER_NAME;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
+import org.firstinspires.ftc.teamcode.config.stopper.StopperConfig;
 
 public class Stopper extends SubsystemBase {
     private final ServoEx stopper;
+    private final StopperConfig config;
     private boolean isBlocking;
 
-    public Stopper(HardwareMap hardwareMap) {
-        stopper = new ServoEx(hardwareMap, STOPPER_NAME);
+    public Stopper(HardwareMap hardwareMap, StopperConfig stopperConfig) {
+        config = stopperConfig;
+        stopper = new ServoEx(hardwareMap, config.getStopperName());
         block();
     }
 
     public void block() {
-        stopper.set(BLOCK_POS);
+        stopper.set(config.getBlockPos());
         isBlocking = true;
     }
 
     public void release() {
-        stopper.set(RELEASE_POS);
+        stopper.set(config.getReleasePos());
         isBlocking = false;
     }
 

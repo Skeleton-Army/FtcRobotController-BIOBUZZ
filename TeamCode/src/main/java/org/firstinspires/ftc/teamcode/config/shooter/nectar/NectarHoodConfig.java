@@ -1,0 +1,45 @@
+package org.firstinspires.ftc.teamcode.config.shooter.nectar;
+
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
+
+public class NectarHoodConfig implements HoodConfig {
+    @Override
+    public String getHoodName() {
+        return "";
+    }
+
+    @Override
+    public boolean isHoodInverted() {
+        return false;
+    }
+
+    @Override
+    public double getHoodPossibleMin() {
+        return 0;
+    }
+
+    @Override
+    public double getHoodPossibleMax() {
+        return 0;
+    }
+
+    @Override
+    public double getHoodMin() {
+        return 0;
+    }
+
+    @Override
+    public double getHoodMax() {
+        return 0;
+    }
+
+    @Override
+    public double getHoodUsableMin() {
+        return 0;
+    }
+
+    @Override
+    public double getHoodUsableMax() {
+        return 0;
+    }
+}
