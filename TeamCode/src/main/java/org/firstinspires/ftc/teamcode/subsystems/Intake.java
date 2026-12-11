@@ -2,11 +2,10 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import org.firstinspires.ftc.teamcode.config.IntakeConfig;
+import org.firstinspires.ftc.teamcode.config.stopper.StopperConfig;
+import org.firstinspires.ftc.teamcode.config.stopper.pollen.PollenStopperConfig;
 
-/**
- * Coordinates the feeder, transfer, and stopper so the rest of the robot code can
- * treat them as a single intake subsystem.
- */
 public class Intake extends SubsystemBase {
 
     private final Feeder feeder;
@@ -14,9 +13,17 @@ public class Intake extends SubsystemBase {
     private final Stopper stopper;
 
     public Intake(HardwareMap hardwareMap) {
-        feeder = new Feeder(hardwareMap);
-        transfer = new Transfer(hardwareMap);
-        stopper = new Stopper(hardwareMap);
+        this(hardwareMap, new IntakeConfig(), new PollenStopperConfig());
+    }
+
+    public Intake(HardwareMap hardwareMap, StopperConfig stopperConfig) {
+        this(hardwareMap, new IntakeConfig(), stopperConfig);
+    }
+
+    public Intake(HardwareMap hardwareMap, IntakeConfig intakeConfig, StopperConfig stopperConfig) {
+        feeder = new Feeder(hardwareMap, intakeConfig);
+        transfer = new Transfer(hardwareMap, intakeConfig);
+        stopper = new Stopper(hardwareMap, stopperConfig);
     }
 
     /**
