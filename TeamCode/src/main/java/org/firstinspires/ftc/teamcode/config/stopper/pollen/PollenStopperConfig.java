@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.config.stopper.StopperConfig;
 
 @Config
 public class PollenStopperConfig implements StopperConfig {
-    public static String STOPPER_NAME = "stopper";
+    public static String STOPPER_NAME = "pollenStopper";
     public static double BLOCK_POS = 0;
     public static double RELEASE_POS = .4;
 
