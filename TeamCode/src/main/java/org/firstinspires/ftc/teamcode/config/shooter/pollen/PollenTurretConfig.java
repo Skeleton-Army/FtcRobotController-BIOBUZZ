@@ -6,8 +6,7 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 
 @Config
 public class PollenTurretConfig implements TurretConfig {
-    public static String TURRET_NAME = "turret";
-    public static Motor.GoBILDA TURRET_MOTOR = Motor.GoBILDA.RPM_1150;
+    public static String TURRET_NAME = "pollenTurret";
     public static double GEAR_RATIO = (double) 111 / 11;
 
     public static double TURRET_KP = 12;
@@ -43,12 +42,6 @@ public class PollenTurretConfig implements TurretConfig {
     public String getTurretName() {
         return TURRET_NAME;
     }
-
-    @Override
-    public Motor.GoBILDA getTurretMotor() {
-        return TURRET_MOTOR;
-    }
-
     @Override
     public double getGearRatio() {
         return GEAR_RATIO;

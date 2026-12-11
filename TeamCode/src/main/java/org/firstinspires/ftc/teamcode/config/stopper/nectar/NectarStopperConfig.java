@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.config.stopper.nectar;
 
+import com.acmerobotics.dashboard.config.Config;
+
 import org.firstinspires.ftc.teamcode.config.stopper.StopperConfig;
 
+@Config
 public class NectarStopperConfig implements StopperConfig {
     public static String NAME = "nectarStopper";
     public static double BLOCK_POS = .2;

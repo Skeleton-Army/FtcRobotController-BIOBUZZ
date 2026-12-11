@@ -4,9 +4,6 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 public interface TurretConfig {
     String getTurretName();
-
-    Motor.GoBILDA getTurretMotor();
-
     double getGearRatio();
 
     double getTurretKp();

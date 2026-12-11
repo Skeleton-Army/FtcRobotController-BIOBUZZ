@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 
+import com.acmerobotics.dashboard.config.Config;
+
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
 
+@Config
 public class NectarHoodConfig implements HoodConfig {
     public static String NAME = "nectarHood";
     @Override
