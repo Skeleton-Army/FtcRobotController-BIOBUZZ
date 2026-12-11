@@ -56,4 +56,6 @@ public interface TurretConfig {
     double getStallMinPower();
 
     double getTravelTimeThreshold();
+
+    boolean isTurretInfinite();
 }
