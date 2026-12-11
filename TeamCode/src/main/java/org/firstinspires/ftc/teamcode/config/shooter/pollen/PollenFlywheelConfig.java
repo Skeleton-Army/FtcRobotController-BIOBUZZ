@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
 
 @Config
 public class PollenFlywheelConfig implements FlywheelConfig {
-    public static String FLYWHEEL_NAME = "flywheel";
+    public static String FLYWHEEL_NAME = "pollenFlywheel";
     public static MotorEx.GoBILDA FLYWHEEL_MOTOR = MotorEx.GoBILDA.BARE;
     public static boolean FLYWHEEL_INVERTED = true;
     public static double FLYWHEEL_GEAR_RATIO = 1.0;

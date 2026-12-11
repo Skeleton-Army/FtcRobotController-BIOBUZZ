@@ -1,17 +1,20 @@
 package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
 
 public class NectarFlywheelConfig implements FlywheelConfig {
+    public static String NAME = "nectarFlywheel";
+    public static Motor.GoBILDA MOTOR_TYPE = Motor.GoBILDA.BARE;
     @Override
     public String getFlywheelName() {
-        return "";
+        return NAME;
     }
 
     @Override
     public MotorEx.GoBILDA getFlywheelMotor() {
-        return null;
+        return MOTOR_TYPE;
     }
 
     @Override
