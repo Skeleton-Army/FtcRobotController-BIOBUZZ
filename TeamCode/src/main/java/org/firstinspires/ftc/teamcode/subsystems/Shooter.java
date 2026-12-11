@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.config.FlywheelConfig.RPM_REACHED_THRESHOLD;
-
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import java.util.function.Supplier;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.pollen.PollenShooterConfig;
 import org.firstinspires.ftc.teamcode.consts.HivePositions;
 
 public class Shooter extends SubsystemBase {
@@ -13,13 +13,19 @@ public class Shooter extends SubsystemBase {
     private final Flywheel flywheel;
     private final Hood hood;
     private final Supplier<Pose> poseSupplier;
+    private final ShooterConfig config;
 
     public Shooter(final HardwareMap hardwareMap, final Supplier<Pose> poseSupplier) {
+        this(hardwareMap, poseSupplier, new PollenShooterConfig());
+    }
+
+    public Shooter(final HardwareMap hardwareMap, final Supplier<Pose> poseSupplier, ShooterConfig shooterConfig) {
         super();
+        config = shooterConfig;
         this.poseSupplier = poseSupplier;
-        turret = new Turret(hardwareMap, poseSupplier);
-        flywheel = new Flywheel(hardwareMap);
-        hood = new Hood(hardwareMap);
+        turret = new Turret(hardwareMap, shooterConfig.getTurretConfig(), poseSupplier);
+        flywheel = new Flywheel(hardwareMap, shooterConfig.getFlywheelConfig());
+        hood = new Hood(hardwareMap, shooterConfig.getHoodConfig());
     }
 
     @Override
@@ -27,13 +33,6 @@ public class Shooter extends SubsystemBase {
         updateVoltage(VoltageGetter.getInstance().getVoltage());
     }
 
-    /**
-     * Set the turret and hood to a given point
-     *
-     * @param turretTargetPose target Pose
-     * @param hoodAngleRad   target hood angle in radians
-     * @param rpm            target flywheel RPM
-     */
     public void setTarget(Pose turretTargetPose, double hoodAngleRad, double rpm) {
         turret.setTargetPose(turretTargetPose);
         hood.setVerticalAngle(hoodAngleRad);
@@ -47,7 +46,8 @@ public class Shooter extends SubsystemBase {
     }
 
     public boolean flywheelAtTarget() {
-        return Math.abs(flywheel.getTargetRPM() - flywheel.getRPM()) <= RPM_REACHED_THRESHOLD;
+        return Math.abs(flywheel.getTargetRPM() - flywheel.getRPM())
+                <= config.getFlywheelConfig().getRpmReachedThreshold();
     }
 
     public boolean isReadyToShoot() {
