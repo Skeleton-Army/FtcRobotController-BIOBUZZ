@@ -40,15 +40,17 @@ public class Turret extends SubsystemBase {
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
     private Pose targetPose;
-    private final CRServoEx turret;
+    private final CRServo turret;
     private final PIDController turretPID;
     private final Supplier<Pose> poseSupplier;
-    private final AbsoluteAnalogEncoder encoder;
+    private final Motor.Encoder encoder;
 
     public Turret(final HardwareMap hardwareMap, final Supplier<Pose> poseSupplier) {
         super();
-        encoder = new AbsoluteAnalogEncoder(hardwareMap, ENCODER_NAME);
-        turret = new CRServoEx(hardwareMap, TURRET_NAME, encoder, CRServoEx.RunMode.RawPower);
+        encoder = new MotorEx(hardwareMap, ENCODER_NAME).encoder;
+        encoder.setDistancePerPulse((Math.PI * 2) / (ENCODER_CPR * GEAR_RATIO));
+
+        turret = new CRServo(hardwareMap, TURRET_NAME);
         turretPID = new PIDController(TURRET_KP, TURRET_KI, TURRET_KD);
         turretPID.setTolerance(TURRET_POSITION_TOLERANCE, TURRET_VELOCITY_TOLERANCE);
 
@@ -99,6 +101,7 @@ public class Turret extends SubsystemBase {
     }
 
     public void resetTurret() {
+        encoder.reset();
         hasWrappedTarget = false;
         lastWrappedTarget = 0;
         hasLastRawAngle = false;
@@ -217,7 +220,7 @@ public class Turret extends SubsystemBase {
 
     /** Current turret position in radians. */
     private double getAngle() {
-        double rawAngle = encoder.getCurrentPosition();
+        double rawAngle = encoder.getDistance();
 
         if (!isInfinite) {
             return Angle.normalizeSigned(rawAngle);
@@ -314,7 +317,7 @@ public class Turret extends SubsystemBase {
 
     private boolean isTurretDamaged() {
         long now = System.nanoTime();
-        double pos = encoder.getCurrentPosition();
+        double pos = encoder.getDistance();
 
         if (!hasLastEncoderSample) {
             lastEncoderPos = pos;
