@@ -1,11 +1,12 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+/**
+ * Coordinates the feeder, transfer, and stopper so the rest of the robot code can
+ * treat them as a single intake subsystem.
+ */
 public class Intake extends SubsystemBase {
 
     private final Feeder feeder;
@@ -18,44 +19,59 @@ public class Intake extends SubsystemBase {
         stopper = new Stopper(hardwareMap);
     }
 
-    public Command intake() {
-        return new ParallelCommandGroup(
-                new InstantCommand(feeder::start, feeder),
-                new InstantCommand(transfer::start, transfer),
-                new InstantCommand(stopper::block, stopper));
+    /**
+     * Collects game elements: runs the feeder and transfer forward and blocks the
+     * stopper so elements are held inside the robot.
+     */
+    public void startIntake() {
+        feeder.start();
+        transfer.start();
+        stopper.block();
     }
 
-    public Command feed() {
-        return new ParallelCommandGroup(
-                new InstantCommand(transfer::start, transfer), new InstantCommand(stopper::release, stopper));
+    /**
+     * Pushes held game elements out toward the shooter: runs the transfer forward
+     * and releases the stopper.
+     */
+    public void feedToShooter() {
+        transfer.start();
+        stopper.release();
     }
 
-    // Eject from the whole intake subsystem
-    public Command eject() {
-        return new ParallelCommandGroup(
-                new InstantCommand(feeder::reverse, feeder),
-                new InstantCommand(transfer::reverse, transfer),
-                new InstantCommand(stopper::block, stopper));
+    /**
+     * Ejects game elements out of the entire intake by reversing the feeder and
+     * transfer.
+     */
+    public void ejectAll() {
+        feeder.reverse();
+        transfer.reverse();
+        stopper.release();
     }
 
-    // Eject only from feeder
-    public Command ejectIntake() {
-        return new ParallelCommandGroup(
-                new InstantCommand(feeder::reverse, feeder), new InstantCommand(stopper::block, stopper));
+    /**
+     * Ejects game elements from the feeder side only by reversing the feeder.
+     * The transfer is left as it is, and the stopper is blocked.
+     */
+    public void ejectFeeder() {
+        feeder.reverse();
     }
 
-    public Command stop() {
-        return new ParallelCommandGroup(
-                new InstantCommand(feeder::stop, feeder),
-                new InstantCommand(transfer::stop, transfer),
-                new InstantCommand(stopper::block, stopper));
+    /**
+     * Stops the feeder and transfer and blocks the stopper.
+     */
+    public void stopAll() {
+        feeder.stop();
+        transfer.stop();
+        stopper.block();
     }
 
-    public Command release() {
-        return new InstantCommand(stopper::release, stopper);
+    /** Releases the stopper. */
+    public void releaseStopper() {
+        stopper.release();
     }
 
-    public Command block() {
-        return new InstantCommand(stopper::block, stopper);
+    /** Blocks the stopper. */
+    public void blockStopper() {
+        stopper.block();
     }
 }
