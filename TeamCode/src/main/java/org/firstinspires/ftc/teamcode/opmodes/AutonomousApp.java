@@ -46,8 +46,8 @@
     
         private final Pose COLLECT_POSE = new Pose(HALF_ROBOT_SIDE_LENGTH, HALF_ROBOT_INTAKE_LENGTH, Math.toRadians(180));
         private final Pose SCORE_POSE_FAR = new Pose(49, 120, Math.toRadians(-125));
-        private final Pose SCORE_CLOSE_CONTROL_POINT = new Pose(48, 24); // new Pose(35, 53);
-        private final Pose SCORE_FAR_CONTROL_POINT = new Pose(24, 100); // new Pose(22, 120);
+        private final Pose SCORE_CLOSE_CONTROL_POINT = new Pose(24, 36);
+        private final Pose SCORE_FAR_CONTROL_POINT = new Pose(24, 120); // new Pose(22, 120);
         private final Pose PARK_POSE_CORNER_SIDE = new Pose(17, 121, 0);
         private final Pose PARK_POSE_FLOWER_SIDE = new Pose(16, 95, Math.toRadians(270));
     
