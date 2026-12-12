@@ -110,7 +110,7 @@
             schedule(new SequentialCommandGroup(
                     new FollowPathCommand(follower, getGardenCloseScorePath()),
                     new InstantCommand(), // shoot
-                    new FollowPathCommand(follower, getGardenCollectPath()),
+                    new FollowPathCommand(follower, getGardenScoreToCollectPath()),
                     new InstantCommand(intake::intake),
                     new WaitCommand(500),
                     new InstantCommand(intake::stop),
@@ -139,26 +139,10 @@
         private Path getScoreFarToShootFarPath() {
             return line(FAR_START_POSE, HIVE_UP_SCORE_POSE).constant(FAR_START_POSE);
         }
-    
-        private Path getShootFarToParkPath(Parking parking) {
-            switch (parking) {
-                case CORNER_SIDE:
-                    return line(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE)
-                            .linear(HIVE_UP_SCORE_POSE, PARK_POSE_CORNER_SIDE);
-                case FLOWER_SIDE:
-                    return line(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE)
-                            .linear(HIVE_UP_SCORE_POSE, PARK_POSE_FLOWER_SIDE);
-            }
-            return null;
-        }
-    
+
         private Path getGardenToScoreFarPath() {
             return curve(GARDEN_COLLECT_POSE, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
                     .constant(GARDEN_COLLECT_POSE);
-        }
-    
-        private Path getGardenCollectPath() {
-            return line(GARDEN_START_POSE, GARDEN_COLLECT_POSE).constant(GARDEN_START_POSE);
         }
     
         private Path getGardenCloseScorePath() {
