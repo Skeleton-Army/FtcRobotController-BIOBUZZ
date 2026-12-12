@@ -21,6 +21,7 @@ public class Shooter extends SubsystemBase {
     private ShooterSolution solution;
     private final ShooterCalculator calculator;
     private Pose targetPose;
+    private boolean stopped = false;
 
     public Shooter(
             final HardwareMap hardwareMap,
@@ -46,12 +47,13 @@ public class Shooter extends SubsystemBase {
     @Override
     public void periodic() {
         updateVoltage(VoltageGetter.getInstance().getVoltage());
-        targetPose = HivePositions.getHivePose(poseSupplier
-                .get()
-                .y()); // TODO: poseSupplier might return null, so this call will throw an NPE. Needs to be investigated
-        updateTarget(targetPose);
 
-        // TODO: Check if the periodic of the Hood, Turret, and Flywheel need to be called here.
+        if (stopped) {
+            return; // stay parked; voltage housekeeping above still runs
+        }
+
+        targetPose = HivePositions.getHivePose(poseSupplier.get().y());
+        updateTarget(targetPose);
     }
 
     /**
@@ -83,8 +85,16 @@ public class Shooter extends SubsystemBase {
     }
 
     public void enable() {
+        stopped = false;
         turret.enable();
         flywheel.enable();
+    }
+
+    public void stop() {
+        stopped = true;
+        turret.disable();
+        hood.home();
+        flywheel.disable();
     }
 
     public void disable() {
@@ -150,11 +160,5 @@ public class Shooter extends SubsystemBase {
             return new ShooterSolution(-1, -1, -1, false);
         }
         return solution;
-    }
-
-    public void stop() {
-        turret.disable();
-        hood.home();
-        flywheel.disable();
     }
 }

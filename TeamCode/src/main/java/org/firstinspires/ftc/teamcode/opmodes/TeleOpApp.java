@@ -46,21 +46,14 @@ public class TeleOpApp extends CommandOpMode {
                 basicShooterCalculator);
 
         gamepad = new GamepadEx(gamepad1);
+
         gamepad.getGamepadButton(GamepadKeys.Button.A)
-                .whenActive(() -> {
-                    intake.intake();
-                })
-                .whenInactive(() -> {
-                    intake.stop();
-                });
+                .whenActive(intake.intake())
+                .whenInactive(intake.stop());
 
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whenActive(() -> {
-                    intake.feed();
-                })
-                .whenInactive(() -> {
-                    intake.stop();
-                });
+                .whenActive(intake.feed())
+                .whenInactive(intake.stop());
     }
 
     @Override
@@ -76,6 +69,6 @@ public class TeleOpApp extends CommandOpMode {
 
     @Override
     public void end() {
-        shooter.getTurret().home();
+        shooter.stop();
     }
 }
