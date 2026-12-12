@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.calculators;
 
 import androidx.annotation.NonNull;
-
 import java.util.Locale;
 
 /**
@@ -59,8 +58,12 @@ public class ShooterSolution {
     @NonNull
     @Override
     public String toString() {
-        return String.format(Locale.ROOT,
+        return String.format(
+                Locale.ROOT,
                 "ShooterSolution{RPM=%.1f, Turret=%.2f deg, Hood=%.2f deg, Possible=%b}",
-                flywheelRPM, turretAngleDegrees, hoodAngleDegrees, isShotPossible);
+                flywheelRPM,
+                turretAngleDegrees,
+                hoodAngleDegrees,
+                isShotPossible);
     }
 }

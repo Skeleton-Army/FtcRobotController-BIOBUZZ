@@ -8,12 +8,10 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.LynxUtil;
-
 import org.firstinspires.ftc.teamcode.calculators.BasicShooterCalculator;
 import org.firstinspires.ftc.teamcode.calculators.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
@@ -36,11 +34,16 @@ public class TeleOpApp extends CommandOpMode {
         LynxUtil.setBulkCachingMode(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         follower = Constants.createPrimary(hardwareMap, PinpointLocalizer.ResetMode.NONE);
-        follower.setPose(new Pose(0,0));
+        follower.setPose(new Pose(0, 0));
         intake = new Intake(hardwareMap);
         pollenShooterConfig = new PollenShooterConfig();
         basicShooterCalculator = new BasicShooterCalculator(pollenShooterConfig, 0.0, 0.0);
-        shooter = new Shooter(hardwareMap, () -> follower.pose(), () -> follower.velocity(), pollenShooterConfig, basicShooterCalculator);
+        shooter = new Shooter(
+                hardwareMap,
+                () -> follower.pose(),
+                () -> follower.velocity(),
+                pollenShooterConfig,
+                basicShooterCalculator);
 
         gamepad = new GamepadEx(gamepad1);
         gamepad.getGamepadButton(GamepadKeys.Button.A)
@@ -58,7 +61,6 @@ public class TeleOpApp extends CommandOpMode {
                 .whenInactive(() -> {
                     intake.stop();
                 });
-
     }
 
     @Override

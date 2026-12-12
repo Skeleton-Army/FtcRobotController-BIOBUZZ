@@ -122,5 +122,7 @@ public class PollenFlywheelConfig implements FlywheelConfig {
     }
 
     @Override
-    public Polynomial getModel() { return FLYWHEEL_MODEL; }
+    public Polynomial getModel() {
+        return FLYWHEEL_MODEL;
+    }
 }

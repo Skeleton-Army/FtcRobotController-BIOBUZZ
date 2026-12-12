@@ -61,5 +61,7 @@ public class PollenHoodConfig implements HoodConfig {
     }
 
     @Override
-    public Polynomial getModel() { return HOOD_MODEL; }
+    public Polynomial getModel() {
+        return HOOD_MODEL;
+    }
 }

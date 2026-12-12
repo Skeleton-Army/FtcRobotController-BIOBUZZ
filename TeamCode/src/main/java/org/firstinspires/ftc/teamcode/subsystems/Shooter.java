@@ -4,12 +4,11 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-
 import java.util.Objects;
 import java.util.function.Supplier;
-import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.calculators.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.calculators.ShooterSolution;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.consts.HivePositions;
 
 public class Shooter extends SubsystemBase {
@@ -47,7 +46,9 @@ public class Shooter extends SubsystemBase {
     @Override
     public void periodic() {
         updateVoltage(VoltageGetter.getInstance().getVoltage());
-        targetPose = HivePositions.getHivePose(poseSupplier.get().y()); // TODO: poseSupplier might return null, so this call will throw an NPE. Needs to be investigated
+        targetPose = HivePositions.getHivePose(poseSupplier
+                .get()
+                .y()); // TODO: poseSupplier might return null, so this call will throw an NPE. Needs to be investigated
         updateTarget(targetPose);
 
         // TODO: Check if the periodic of the Hood, Turret, and Flywheel need to be called here.
@@ -120,7 +121,6 @@ public class Shooter extends SubsystemBase {
         this.solution = solution;
         flywheel.setRPM(solution.getFlywheelRPM());
         hood.setVerticalAngle(Math.toRadians(solution.getHoodAngleDegrees()));
-
     }
 
     public void updateTarget(Pose targetPose) {
