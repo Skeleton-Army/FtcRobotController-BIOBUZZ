@@ -4,11 +4,14 @@ import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
+import org.firstinspires.ftc.teamcode.utils.Polynomial;
 
 @Config
 public class NectarFlywheelConfig implements FlywheelConfig {
     public static String NAME = "nectarFlywheel";
     public static Motor.GoBILDA MOTOR_TYPE = Motor.GoBILDA.BARE;
+
+    public static Polynomial FLYWHEEL_MODEL;
 
     @Override
     public String getFlywheelName() {
@@ -98,5 +101,10 @@ public class NectarFlywheelConfig implements FlywheelConfig {
     @Override
     public double getMinDtSeconds() {
         return 0;
+    }
+
+    @Override
+    public Polynomial getModel() {
+        return FLYWHEEL_MODEL;
     }
 }
