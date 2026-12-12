@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.config.shooter.pollen;
 
 import com.acmerobotics.dashboard.config.Config;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
+import org.firstinspires.ftc.teamcode.utils.Polynomial;
 
 @Config
 public class PollenHoodConfig implements HoodConfig {
@@ -13,6 +14,8 @@ public class PollenHoodConfig implements HoodConfig {
 
     public static double HOOD_MIN = 0.0;
     public static double HOOD_MAX = Math.toRadians(45);
+
+    public static Polynomial HOOD_MODEL = new Polynomial(91.254527, -43.7057, 14.328674, -1.136705);
 
     public static double HOOD_USABLE_MIN = 0.0;
     public static double HOOD_USABLE_MAX = Math.toRadians(45);
@@ -56,4 +59,7 @@ public class PollenHoodConfig implements HoodConfig {
     public double getHoodUsableMax() {
         return HOOD_USABLE_MAX;
     }
+
+    @Override
+    public Polynomial getModel() { return HOOD_MODEL; }
 }

@@ -16,10 +16,10 @@ import com.skeletonarmy.marrow.LynxUtil;
 
 import org.firstinspires.ftc.teamcode.calculators.BasicShooterCalculator;
 import org.firstinspires.ftc.teamcode.calculators.ShooterCalculator;
-import org.firstinspires.ftc.teamcode.config.interfaces.ShooterConfig;
-import org.firstinspires.ftc.teamcode.config.pollen.PollenShooterConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.pollen.PollenShooterConfig;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Collector;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 @TeleOp(name = "TeleOp")
@@ -28,7 +28,7 @@ public class TeleOpApp extends CommandOpMode {
     private Shooter shooter;
     private ShooterConfig pollenShooterConfig;
     private ShooterCalculator basicShooterCalculator;
-    private Collector intake;
+    private Intake intake;
     private GamepadEx gamepad;
 
     @Override
@@ -37,7 +37,7 @@ public class TeleOpApp extends CommandOpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         follower = Constants.createPrimary(hardwareMap, PinpointLocalizer.ResetMode.NONE);
         follower.setPose(new Pose(0,0));
-        intake = new Collector(hardwareMap);
+        intake = new Intake(hardwareMap);
         pollenShooterConfig = new PollenShooterConfig();
         basicShooterCalculator = new BasicShooterCalculator(pollenShooterConfig, 0.0, 0.0);
         shooter = new Shooter(hardwareMap, () -> follower.pose(), () -> follower.velocity(), pollenShooterConfig, basicShooterCalculator);

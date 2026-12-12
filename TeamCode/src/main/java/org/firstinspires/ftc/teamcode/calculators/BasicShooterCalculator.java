@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.calculators;
 
 import com.pedropathing.math.Pose;
 import com.skeletonarmy.marrow.OpModeManager;
-import org.firstinspires.ftc.teamcode.config.interfaces.ShooterConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.utils.Polynomial;
 
 /**

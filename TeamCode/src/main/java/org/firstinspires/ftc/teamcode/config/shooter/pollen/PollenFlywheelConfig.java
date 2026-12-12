@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.config.shooter.pollen;
 import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
+import org.firstinspires.ftc.teamcode.utils.Polynomial;
 
 @Config
 public class PollenFlywheelConfig implements FlywheelConfig {
@@ -27,6 +28,8 @@ public class PollenFlywheelConfig implements FlywheelConfig {
 
     public static double FLYWHEEL_ACCEL_FILTER_ALPHA = 0.3;
     public static double MIN_DT_SECONDS = 0.001;
+
+    public static Polynomial FLYWHEEL_MODEL = new Polynomial(5.88648648649, 0.324324324324);
 
     @Override
     public String getFlywheelName() {
@@ -117,4 +120,7 @@ public class PollenFlywheelConfig implements FlywheelConfig {
     public double getMinDtSeconds() {
         return MIN_DT_SECONDS;
     }
+
+    @Override
+    public Polynomial getModel() { return FLYWHEEL_MODEL; }
 }
