@@ -4,13 +4,8 @@ import androidx.core.math.MathUtils;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
-import org.firstinspires.ftc.teamcode.config.interfaces.HoodConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
 
-import java.util.Objects;
-
-/**
- * Subsystem placeholder for controlling the shooter hood angle (vertical launch pitch).
- */
 public class Hood extends SubsystemBase {
     private final ServoEx hood;
     private final HoodConfig config;
@@ -18,10 +13,7 @@ public class Hood extends SubsystemBase {
     public Hood(final HardwareMap hardwareMap, HoodConfig hoodConfig) {
         super();
         config = hoodConfig;
-        // Measurements given by hardware, if problem blame Tzipi.
         hood = new ServoEx(hardwareMap, config.getHoodName());
-        hood.setInverted(config.isHoodInverted());
-        Objects.requireNonNull(hood);
     }
 
     public double getRawHoodPosition() {
@@ -34,7 +26,6 @@ public class Hood extends SubsystemBase {
      */
     public double getHoodAngle() {
         double pos = getRawHoodPosition();
-
         double normalizedPos =
                 (pos - config.getHoodPossibleMin()) / (config.getHoodPossibleMax() - config.getHoodPossibleMin());
 

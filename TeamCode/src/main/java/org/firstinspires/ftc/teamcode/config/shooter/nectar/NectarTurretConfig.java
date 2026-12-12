@@ -1,19 +1,22 @@
-package org.firstinspires.ftc.teamcode.config.nectar;
+package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
-import org.firstinspires.ftc.teamcode.config.interfaces.TurretConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 
+@Config
 public class NectarTurretConfig implements TurretConfig {
-    public NectarTurretConfig() {}
+    private static String NAME = "nectarTurret";
 
     @Override
     public String getTurretName() {
-        return "";
+        return NAME;
     }
 
     @Override
+    @Deprecated
     public Motor.GoBILDA getTurretMotor() {
-        return null;
+        return Motor.GoBILDA.RPM_1150;
     }
 
     @Override

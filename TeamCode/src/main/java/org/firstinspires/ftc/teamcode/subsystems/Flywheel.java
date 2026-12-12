@@ -8,7 +8,7 @@ import com.seattlesolvers.solverslib.controller.PIDController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.skeletonarmy.marrow.TimerEx;
 import java.util.concurrent.TimeUnit;
-import org.firstinspires.ftc.teamcode.config.interfaces.FlywheelConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
 import org.firstinspires.ftc.teamcode.utils.MathUtilities;
 import org.firstinspires.ftc.teamcode.utils.MovingAverage;
 
@@ -29,7 +29,7 @@ public class Flywheel extends SubsystemBase {
     private final MovingAverage filteredRPM = new MovingAverage(RPM_WINDOW_SIZE);
     private double lastFilteredRPM = 0;
     private long lastFilteredRPMTime = 0;
-    private double filteredRPMAccel = 0; // RPM/s, derived from filteredRPM
+    private double filteredRPMAccel = 0;
     private boolean disabled = false;
     private boolean emergencyStop = false;
 
@@ -50,7 +50,6 @@ public class Flywheel extends SubsystemBase {
         flywheelPID = new PIDController(config.getFlywheelKp(), config.getFlywheelKi(), config.getFlywheelKd());
 
         rampTimer = new TimerEx(TimeUnit.SECONDS);
-
         stallTimer = new TimerEx(TimeUnit.SECONDS);
     }
 
@@ -59,7 +58,6 @@ public class Flywheel extends SubsystemBase {
         rampTimer.start();
 
         filteredRPM.update(getUnfilteredRPM());
-
         updateFilteredRPMAccel();
 
         if (isFlywheelDamaged() && !emergencyStop) {

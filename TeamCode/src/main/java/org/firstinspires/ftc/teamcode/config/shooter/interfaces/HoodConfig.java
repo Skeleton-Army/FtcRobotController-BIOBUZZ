@@ -1,6 +1,4 @@
-package org.firstinspires.ftc.teamcode.config.interfaces;
-
-import org.firstinspires.ftc.teamcode.utils.Polynomial;
+package org.firstinspires.ftc.teamcode.config.shooter.interfaces;
 
 public interface HoodConfig {
     String getHoodName();
@@ -18,8 +16,4 @@ public interface HoodConfig {
     double getHoodUsableMin();
 
     double getHoodUsableMax();
-
-    double getHoodDegreeRatio();
-
-    Polynomial getModel();
 }

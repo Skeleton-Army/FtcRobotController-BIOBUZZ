@@ -1,16 +1,14 @@
-package org.firstinspires.ftc.teamcode.config.pollen;
+package org.firstinspires.ftc.teamcode.config.shooter.pollen;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
-import org.firstinspires.ftc.teamcode.config.interfaces.TurretConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 
 @Config
 public class PollenTurretConfig implements TurretConfig {
-    public static String TURRET_NAME = "turret";
-    public static Motor.GoBILDA TURRET_MOTOR = Motor.GoBILDA.RPM_1150;
+    public static String TURRET_NAME = "pollenTurret";
     public static double GEAR_RATIO = (double) 111 / 11;
 
-    // --- PID ---
     public static double TURRET_KP = 12;
     public static double TURRET_KI = 2;
     public static double TURRET_KD = 0.3;
@@ -26,25 +24,19 @@ public class PollenTurretConfig implements TurretConfig {
     public static final double MAX_TARGET_VEL = 4;
     public static final double MAX_TARGET_ACCEL = 4;
 
-    // --- Range / wrapping ---
     public static double TURRET_MIN = Math.toRadians(-90);
     public static double TURRET_MAX = Math.toRadians(90);
     public static boolean TURRET_WRAP = true;
 
-    // --- Tolerance ---
     public static double TURRET_POSITION_TOLERANCE = 0.02;
     public static double TURRET_VELOCITY_TOLERANCE = 0.1;
 
-    // -- Geometry --
     public static double TURRET_OFFSET_X = 0;
     public static double TURRET_OFFSET_Y = 0;
 
-    // -- Safety --
     public static double STALL_MIN_VELOCITY = 0.05;
     public static double STALL_MIN_POWER = 0.3;
     public static double TRAVEL_TIME_THRESHOLD = 0.5;
-
-    public PollenTurretConfig() {}
 
     @Override
     public String getTurretName() {
@@ -52,8 +44,9 @@ public class PollenTurretConfig implements TurretConfig {
     }
 
     @Override
+    @Deprecated
     public Motor.GoBILDA getTurretMotor() {
-        return TURRET_MOTOR;
+        return Motor.GoBILDA.RPM_1150;
     }
 
     @Override

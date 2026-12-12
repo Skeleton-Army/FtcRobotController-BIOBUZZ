@@ -1,20 +1,16 @@
-package org.firstinspires.ftc.teamcode.config.nectar;
+package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 
-import org.firstinspires.ftc.teamcode.config.interfaces.FlywheelConfig;
-import org.firstinspires.ftc.teamcode.config.interfaces.HoodConfig;
-import org.firstinspires.ftc.teamcode.config.interfaces.ShooterConfig;
-import org.firstinspires.ftc.teamcode.config.interfaces.TurretConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 
-/**
- * Concrete configuration subclass optimized for high-velocity long-range target profiles.
- */
 public class NectarShooterConfig implements ShooterConfig {
     private final FlywheelConfig flywheelConfig;
     private final HoodConfig hoodConfig;
     private final TurretConfig turretConfig;
 
     public NectarShooterConfig() {
-
         this.flywheelConfig = new NectarFlywheelConfig();
         this.hoodConfig = new NectarHoodConfig();
         this.turretConfig = new NectarTurretConfig();

@@ -1,12 +1,11 @@
-package org.firstinspires.ftc.teamcode.config.interfaces;
+package org.firstinspires.ftc.teamcode.config.shooter.interfaces;
 
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
-import org.firstinspires.ftc.teamcode.utils.Polynomial;
+import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 public interface FlywheelConfig {
     String getFlywheelName();
 
-    Motor.GoBILDA getFlywheelMotor();
+    MotorEx.GoBILDA getFlywheelMotor();
 
     boolean isFlywheelInverted();
 
@@ -39,6 +38,4 @@ public interface FlywheelConfig {
     double getFlywheelAccelFilterAlpha();
 
     double getMinDtSeconds();
-
-    Polynomial getModel();
 }

@@ -1,14 +1,15 @@
-package org.firstinspires.ftc.teamcode.config.nectar;
+package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 
-import org.firstinspires.ftc.teamcode.config.interfaces.HoodConfig;
-import org.firstinspires.ftc.teamcode.utils.Polynomial;
+import com.acmerobotics.dashboard.config.Config;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
 
+@Config
 public class NectarHoodConfig implements HoodConfig {
-    public NectarHoodConfig() {}
+    public static String NAME = "nectarHood";
 
     @Override
     public String getHoodName() {
-        return "";
+        return NAME;
     }
 
     @Override
@@ -44,15 +45,5 @@ public class NectarHoodConfig implements HoodConfig {
     @Override
     public double getHoodUsableMax() {
         return 0;
-    }
-
-    @Override
-    public double getHoodDegreeRatio() {
-        return 0;
-    }
-
-    @Override
-    public Polynomial getModel() {
-        return null;
     }
 }

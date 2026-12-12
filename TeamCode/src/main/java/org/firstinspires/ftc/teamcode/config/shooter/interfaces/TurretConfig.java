@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.config.interfaces;
+package org.firstinspires.ftc.teamcode.config.shooter.interfaces;
 
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 

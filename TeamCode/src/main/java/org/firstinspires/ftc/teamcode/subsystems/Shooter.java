@@ -7,9 +7,9 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import java.util.Objects;
 import java.util.function.Supplier;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.calculators.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.calculators.ShooterSolution;
-import org.firstinspires.ftc.teamcode.config.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.consts.HivePositions;
 
 public class Shooter extends SubsystemBase {
@@ -47,12 +47,34 @@ public class Shooter extends SubsystemBase {
     @Override
     public void periodic() {
         updateVoltage(VoltageGetter.getInstance().getVoltage());
-        targetPose = HivePositions.getHivePose(poseSupplier.get().y());
+        targetPose = HivePositions.getHivePose(poseSupplier.get().y()); // TODO: poseSupplier might return null, so this call will throw an NPE. Needs to be investigated
         updateTarget(targetPose);
 
-        turret.periodic();
-        hood.periodic();
-        flywheel.periodic();
+        // TODO: Check if the periodic of the Hood, Turret, and Flywheel need to be called here.
+    }
+
+    /**
+     * Set the turret and hood to a given point
+     *
+     * @param turretTargetPose target Pose
+     * @param hoodAngleRad   target hood angle in radians
+     * @param rpm            target flywheel RPM
+     */
+    public void setTarget(Pose turretTargetPose, double hoodAngleRad, double rpm) {
+        turret.setTargetPose(turretTargetPose);
+        hood.setVerticalAngle(hoodAngleRad);
+        flywheel.setRPM(rpm);
+    }
+
+    public void setTarget(double hoodAngleRad, double rpm) {
+        turret.setTargetPose(HivePositions.getHivePose(poseSupplier.get().y()));
+        hood.setVerticalAngle(hoodAngleRad);
+        flywheel.setRPM(rpm);
+    }
+
+    public boolean flywheelAtTarget() {
+        return Math.abs(flywheel.getTargetRPM() - flywheel.getRPM())
+                <= config.getFlywheelConfig().getRpmReachedThreshold();
     }
 
     public boolean isReadyToShoot() {

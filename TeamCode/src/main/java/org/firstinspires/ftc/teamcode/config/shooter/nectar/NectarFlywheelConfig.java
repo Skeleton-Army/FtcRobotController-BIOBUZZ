@@ -1,20 +1,23 @@
-package org.firstinspires.ftc.teamcode.config.nectar;
+package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
-import org.firstinspires.ftc.teamcode.config.interfaces.FlywheelConfig;
-import org.firstinspires.ftc.teamcode.utils.Polynomial;
+import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
 
+@Config
 public class NectarFlywheelConfig implements FlywheelConfig {
-    public NectarFlywheelConfig() {}
+    public static String NAME = "nectarFlywheel";
+    public static Motor.GoBILDA MOTOR_TYPE = Motor.GoBILDA.BARE;
 
     @Override
     public String getFlywheelName() {
-        return "";
+        return NAME;
     }
 
     @Override
-    public Motor.GoBILDA getFlywheelMotor() {
-        return null;
+    public MotorEx.GoBILDA getFlywheelMotor() {
+        return MOTOR_TYPE;
     }
 
     @Override
@@ -95,10 +98,5 @@ public class NectarFlywheelConfig implements FlywheelConfig {
     @Override
     public double getMinDtSeconds() {
         return 0;
-    }
-
-    @Override
-    public Polynomial getModel() {
-        return null;
     }
 }

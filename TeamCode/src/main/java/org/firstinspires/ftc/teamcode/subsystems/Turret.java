@@ -12,7 +12,7 @@ import com.skeletonarmy.marrow.TimerEx;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.config.interfaces.TurretConfig;
+import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 import org.firstinspires.ftc.teamcode.utils.MathUtilities;
 
 public class Turret extends SubsystemBase {
@@ -256,6 +256,7 @@ public class Turret extends SubsystemBase {
     }
 
     private double calculateTargetAngle(Pose targetPose, Pose robotPose) {
+        // TODO: Check about replacing this rotation matrix with Pose.rotate()
         double heading = robotPose.heading();
         double turretX = robotPose.x()
                 + config.getTurretOffsetX() * Math.cos(heading)
