@@ -12,13 +12,13 @@ public class PollenHoodConfig implements HoodConfig {
     public static double HOOD_POSSIBLE_MIN = 0.2;
     public static double HOOD_POSSIBLE_MAX = 1.0;
 
-    public static double HOOD_MIN = 0.0;
-    public static double HOOD_MAX = Math.toRadians(45);
+    public static double HOOD_MIN = Math.toRadians(47);
+    public static double HOOD_MAX = Math.toRadians(70);
 
     public static Polynomial HOOD_MODEL = new Polynomial(91.254527, -43.7057, 14.328674, -1.136705);
 
-    public static double HOOD_USABLE_MIN = 0.0;
-    public static double HOOD_USABLE_MAX = Math.toRadians(45);
+    public static double HOOD_USABLE_MIN = Math.toRadians(47);
+    public static double HOOD_USABLE_MAX = Math.toRadians(70);
 
     @Override
     public String getHoodName() {
