@@ -155,10 +155,12 @@ public class Shooter extends SubsystemBase {
         return targetPose;
     }
 
+    /**
+     * Gets current solution.
+     * if the solution variable is null, it returns null
+     * @return the shooter's current solution variable
+     */
     public ShooterSolution getCurrentSolution() {
-        if (solution == null) {
-            return new ShooterSolution(-1, -1, -1, false);
-        }
         return solution;
     }
 }
