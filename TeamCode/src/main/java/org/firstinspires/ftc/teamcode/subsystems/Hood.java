@@ -61,10 +61,11 @@ public class Hood extends SubsystemBase {
         hood.set(targetPos);
     }
 
-    public boolean isAtTarget() {
-        return false; // TODO: actually calculate
-    }
-
+    /**
+     * Home.
+     * Sets the hood to a flat position
+     * used for when the shooter is deactivated
+     */
     public void home() {
         hood.set(config.getHoodMin());
     }
