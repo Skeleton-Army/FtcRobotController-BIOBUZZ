@@ -145,7 +145,7 @@ public class Shooter extends SubsystemBase {
             double vy = velocity != null ? velocity.vy : 0.0;
             double currentFlywheelRpm = flywheel.getRPM();
 
-            ShooterSolution solution = calculator.calculate(currentPose, targetPose, vx, vy, currentFlywheelRpm);
+            ShooterSolution solution = calculator.calculate(currentPose, targetPose);
             turret.setTargetPose(targetPose);
             applySolution(solution);
         }

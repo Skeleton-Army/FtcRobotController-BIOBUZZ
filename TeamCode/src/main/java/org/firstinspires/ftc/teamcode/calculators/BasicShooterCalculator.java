@@ -57,9 +57,17 @@ public class BasicShooterCalculator implements ShooterCalculator {
     // ShooterCalculator interface
     // ------------------------------------------------------------------
 
+    /**
+     * Calculates the flywheel rpm and hood angle and checks if angle
+     * is reachable using the distance from the robot to the goal
+     *
+     * @param robotPose the robot's pose
+     * @param goalPose the goal's pose
+     * @return a ShooterSolution with all the calculated values (rpm, hood angle, hood angle reachability)
+     */
+
     @Override
-    public ShooterSolution calculate(
-            Pose robotPose, Pose goalPose, double robotVelocityX, double robotVelocityY, double currentFlywheelRpm) {
+    public ShooterSolution calculate(Pose robotPose, Pose goalPose) {
         double cosHeading = Math.cos(robotPose.heading());
         double sinHeading = Math.sin(robotPose.heading());
 
