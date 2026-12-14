@@ -3,27 +3,25 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import org.firstinspires.ftc.teamcode.config.IntakeConfig;
-import org.firstinspires.ftc.teamcode.config.stopper.StopperConfig;
+import org.firstinspires.ftc.teamcode.config.stopper.nectar.NectarStopperConfig;
 import org.firstinspires.ftc.teamcode.config.stopper.pollen.PollenStopperConfig;
 
 public class Intake extends SubsystemBase {
 
     private final Feeder feeder;
     private final Transfer transfer;
-    private final Stopper stopper;
+    private final Stopper pollenStopper;
+    private final Stopper nectarStopper;
 
     public Intake(HardwareMap hardwareMap) {
-        this(hardwareMap, new IntakeConfig(), new PollenStopperConfig());
+        this(hardwareMap, new IntakeConfig());
     }
 
-    public Intake(HardwareMap hardwareMap, StopperConfig stopperConfig) {
-        this(hardwareMap, new IntakeConfig(), stopperConfig);
-    }
-
-    public Intake(HardwareMap hardwareMap, IntakeConfig intakeConfig, StopperConfig stopperConfig) {
+    public Intake(HardwareMap hardwareMap, IntakeConfig intakeConfig) {
         feeder = new Feeder(hardwareMap, intakeConfig);
         transfer = new Transfer(hardwareMap, intakeConfig);
-        stopper = new Stopper(hardwareMap, stopperConfig);
+        pollenStopper = new Stopper(hardwareMap, new PollenStopperConfig());
+        nectarStopper = new Stopper(hardwareMap, new NectarStopperConfig());
     }
 
     /**
@@ -32,15 +30,24 @@ public class Intake extends SubsystemBase {
     public void startIntake() {
         feeder.start();
         transfer.start();
-        stopper.block();
+        pollenStopper.block();
+        nectarStopper.block();
     }
 
     /**
-     * feed game elements to the shooter.
+     * shoot pollen.
      */
-    public void feedToShooter() {
+    public void shootPollen() {
         transfer.start();
-        stopper.release();
+        pollenStopper.release();
+    }
+
+    /**
+     * shoot nectar.
+     */
+    public void shootNectar() {
+        transfer.start();
+        nectarStopper.release();
     }
 
     /**
@@ -49,7 +56,8 @@ public class Intake extends SubsystemBase {
     public void ejectAll() {
         feeder.reverse();
         transfer.reverse();
-        stopper.release();
+        pollenStopper.release();
+        nectarStopper.release();
     }
 
     /**
@@ -67,13 +75,15 @@ public class Intake extends SubsystemBase {
         transfer.stop();
     }
 
-    /** Releases the stopper. */
-    public void releaseStopper() {
-        stopper.release();
+    /**
+     * Blocks the pollen stopper.
+     */
+    public void blockPollenStopper() {
+        pollenStopper.block();
     }
 
-    /** Blocks the stopper. */
-    public void blockStopper() {
-        stopper.block();
+    /** Blocks the nectar stopper. */
+    public void blockNectarStopper() {
+        nectarStopper.block();
     }
 }
