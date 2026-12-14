@@ -39,6 +39,16 @@ public class ShooterSolution {
         this(flywheelRPM, turretAngleDegrees, hoodAngleDegrees, true);
     }
 
+    /**
+     * Overloaded constructor that doesn't take in turretAngleDegrees
+     * as the turret calculates his position on his own
+     */
+
+    public ShooterSolution(
+            double flywheelRPM, double hoodAngleDegrees, boolean isShotPossible) {
+        this(flywheelRPM, 0.0, hoodAngleDegrees, isShotPossible);
+    }
+
     public double getFlywheelRPM() {
         return flywheelRPM;
     }

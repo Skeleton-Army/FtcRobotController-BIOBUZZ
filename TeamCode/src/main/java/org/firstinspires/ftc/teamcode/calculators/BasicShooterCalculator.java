@@ -76,7 +76,6 @@ public class BasicShooterCalculator implements ShooterCalculator {
         OpModeManager.getTelemetry().addData("turret x", turretX);
         OpModeManager.getTelemetry().addData("turret y", turretY);
         OpModeManager.getTelemetry().addData("distance", distance);
-        double fieldAngleToGoal = Math.atan2(dy, dx);
 
         // Direct polynomial outputs from distance
 
@@ -84,30 +83,12 @@ public class BasicShooterCalculator implements ShooterCalculator {
         int targetRpm = (int) Math.round(flywheelRpmModel.evaluate(distanceM) * MPS_TO_RPM);
         double hoodAngleDeg = hoodAngleModel.evaluate(distanceM);
 
-        // Project robot velocity onto axes perpendicular and parallel to the goal line
-        // to adjust turret lead angle without requiring an exit speed variable
-        double dirX = distance > 1e-6 ? dx / distance : cosHeading;
-        double dirY = distance > 1e-6 ? dy / distance : sinHeading;
-        double perpX = -dirY;
-        double perpY = dirX;
-
-        double crossVelocity = robotVelocityX * perpX + robotVelocityY * perpY;
-        double radialVelocity = robotVelocityX * dirX + robotVelocityY * dirY;
-
-        // Small angular lead compensation based on lateral motion relative to distance
-        double angularLeadRad = (distance > 1e-6) ? Math.atan2(-crossVelocity * 0.15, Math.max(distance, 0.25)) : 0.0;
-
-        // Slight RPM adjustment for radial approach/recession
-        int compensatedRpm = (int) Math.round(targetRpm - radialVelocity * 25.0);
-
-        double relativeTurretRad = normalizeAngle((fieldAngleToGoal + angularLeadRad) - robotPose.heading());
-        double finalTurretDegrees = Math.toDegrees(relativeTurretRad);
         OpModeManager.getTelemetry().addData("hood Angle (calc)", hoodAngleDeg);
         // Keep physical hood bounds check
         boolean isHoodAngleReachable = isHoodAngleValid(hoodAngleDeg);
         OpModeManager.getTelemetry().addData("isHoodAngleValid", isHoodAngleReachable);
 
-        return new ShooterSolution(compensatedRpm, finalTurretDegrees, hoodAngleDeg, isHoodAngleReachable);
+        return new ShooterSolution(targetRpm, hoodAngleDeg, isHoodAngleReachable);
     }
 
     // ------------------------------------------------------------------
