@@ -96,7 +96,7 @@ public class BasicShooterCalculator implements ShooterCalculator {
     // ------------------------------------------------------------------
 
     public int calculateFlywheelRpm(double distance) {
-        return (int) Math.round(flywheelRpmModel.evaluate(distance));
+        return (int) Math.round(flywheelRpmModel.evaluate(distance) * MPS_TO_RPM);
     }
 
     public double calculateHoodAngleDegrees(double distance) {
