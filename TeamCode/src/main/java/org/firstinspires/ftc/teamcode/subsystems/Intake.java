@@ -27,8 +27,7 @@ public class Intake extends SubsystemBase {
     }
 
     /**
-     * Collects game elements: runs the feeder and transfer forward and blocks the
-     * stopper so elements are held inside the robot.
+     * start the intake.
      */
     public void startIntake() {
         feeder.start();
@@ -37,8 +36,7 @@ public class Intake extends SubsystemBase {
     }
 
     /**
-     * Pushes held game elements out toward the shooter: runs the transfer forward
-     * and releases the stopper.
+     * feed game elements to the shooter.
      */
     public void feedToShooter() {
         transfer.start();
@@ -46,8 +44,7 @@ public class Intake extends SubsystemBase {
     }
 
     /**
-     * Ejects game elements out of the entire intake by reversing the feeder and
-     * transfer.
+     * Ejects game elements out of the entire intake.
      */
     public void ejectAll() {
         feeder.reverse();
@@ -56,20 +53,18 @@ public class Intake extends SubsystemBase {
     }
 
     /**
-     * Ejects game elements from the feeder side only by reversing the feeder.
-     * The transfer is left as it is, and the stopper is blocked.
+     * Ejects game elements only from the feeder .
      */
     public void ejectFeeder() {
         feeder.reverse();
     }
 
     /**
-     * Stops the feeder and transfer and blocks the stopper.
+     * Stops the feeder and transfer.
      */
-    public void stopAll() {
+    public void stop() {
         feeder.stop();
         transfer.stop();
-        stopper.block();
     }
 
     /** Releases the stopper. */
