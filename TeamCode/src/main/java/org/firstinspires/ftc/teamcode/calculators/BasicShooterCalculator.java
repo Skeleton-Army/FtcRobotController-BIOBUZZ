@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.calculators;
 
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Twist;
 import com.skeletonarmy.marrow.OpModeManager;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.utils.Polynomial;
@@ -96,6 +97,11 @@ public class BasicShooterCalculator implements ShooterCalculator {
         OpModeManager.getTelemetry().addData("isHoodAngleValid", isHoodAngleReachable);
 
         return new ShooterSolution(targetRpm, hoodAngleDeg, isHoodAngleReachable);
+    }
+
+    @Override
+    public ShooterSolution calculate(Pose robotPose, Pose goalPose, Twist robotVelocity) {
+        return null;
     }
 
     // ------------------------------------------------------------------
