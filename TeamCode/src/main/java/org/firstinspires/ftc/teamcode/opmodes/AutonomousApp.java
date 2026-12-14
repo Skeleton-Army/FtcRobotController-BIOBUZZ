@@ -1,6 +1,8 @@
     package org.firstinspires.ftc.teamcode.opmodes;
     
     import static com.pedropathing.api.Paths.*;
+
+    import static org.firstinspires.ftc.teamcode.consts.RobotConstants.*;
     
     import com.acmerobotics.dashboard.FtcDashboard;
     import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
@@ -37,14 +39,12 @@
         private Path scorePathFar;
         private Path parkPathClose;
         private Path parkPathFar;
+
+        private final Pose CLOSE_START_POSE = new Pose(72-HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
+        private final Pose FAR_START_POSE = new Pose(72-HALF_ROBOT_LENGTH, 144-HALF_ROBOT_WIDTH, Math.toRadians(180));
+        private final Pose GARDEN_START_POSE = new Pose(HALF_ROBOT_WIDTH, 24+HALF_ROBOT_LENGTH, Math.toRadians(-90));
     
-        private final double HALF_ROBOT_INTAKE_LENGTH = 16.3 / 2; //inches
-        private final double HALF_ROBOT_SIDE_LENGTH = 17.3 / 2; //inches
-        private final Pose CLOSE_START_POSE = new Pose(72-HALF_ROBOT_SIDE_LENGTH, HALF_ROBOT_INTAKE_LENGTH, Math.toRadians(180));
-        private final Pose FAR_START_POSE = new Pose(72-HALF_ROBOT_SIDE_LENGTH, 144-HALF_ROBOT_INTAKE_LENGTH, Math.toRadians(180));
-        private final Pose GARDEN_START_POSE = new Pose(HALF_ROBOT_INTAKE_LENGTH, 24+HALF_ROBOT_SIDE_LENGTH, Math.toRadians(-90));
-    
-        private final Pose COLLECT_POSE = new Pose(HALF_ROBOT_SIDE_LENGTH, HALF_ROBOT_INTAKE_LENGTH, Math.toRadians(180));
+        private final Pose COLLECT_POSE = new Pose(HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
         private final Pose SCORE_POSE_FAR = new Pose(49, 120, Math.toRadians(-125));
         private final Pose SCORE_CLOSE_CONTROL_POINT = new Pose(24, 36);
         private final Pose SCORE_FAR_CONTROL_POINT = new Pose(24, 120); // new Pose(22, 120);
@@ -53,8 +53,8 @@
     
         private final Pose HIVE_UP_SCORE_POSE = new Pose(63.1075, 125, Math.toRadians(180));
     
-        private final Pose GARDEN_COLLECT_POSE = new Pose(HALF_ROBOT_INTAKE_LENGTH, HALF_ROBOT_SIDE_LENGTH, Math.toRadians(-90));
-        private final Pose GARDEN_SCORE_POSE = new Pose(24+HALF_ROBOT_INTAKE_LENGTH, 24+HALF_ROBOT_SIDE_LENGTH, Math.toRadians(-90));
+        private final Pose GARDEN_COLLECT_POSE = new Pose(HALF_ROBOT_WIDTH, HALF_ROBOT_LENGTH, Math.toRadians(-90));
+        private final Pose GARDEN_SCORE_POSE = new Pose(24+HALF_ROBOT_WIDTH, 24+HALF_ROBOT_LENGTH, Math.toRadians(-90));
     
         public void afterPromptsInitialize() {
             Parking parking = prompter.getOrDefault("parking", Parking.CORNER_SIDE);
