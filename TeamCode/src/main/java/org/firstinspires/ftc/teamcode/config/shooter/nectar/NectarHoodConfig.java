@@ -8,6 +8,14 @@ import org.firstinspires.ftc.teamcode.utils.Polynomial;
 public class NectarHoodConfig implements HoodConfig {
     public static String NAME = "nectarHood";
 
+    public static boolean HOOD_INVERTED = false;
+    public static double HOOD_POSSIBLE_MIN = 0;
+    public static double HOOD_POSSIBLE_MAX = 0;
+    public static double HOOD_MIN = 0;
+    public static double HOOD_MAX = 0;
+    public static double HOOD_USABLE_MIN = 0;
+    public static double HOOD_USABLE_MAX = 0;
+
     public static Polynomial HOOD_MODEL;
 
     @Override
@@ -17,37 +25,37 @@ public class NectarHoodConfig implements HoodConfig {
 
     @Override
     public boolean isHoodInverted() {
-        return false;
+        return HOOD_INVERTED;
     }
 
     @Override
     public double getHoodPossibleMin() {
-        return 0;
+        return HOOD_POSSIBLE_MIN;
     }
 
     @Override
     public double getHoodPossibleMax() {
-        return 0;
+        return HOOD_POSSIBLE_MAX;
     }
 
     @Override
     public double getHoodMin() {
-        return 0;
+        return HOOD_MIN;
     }
 
     @Override
     public double getHoodMax() {
-        return 0;
+        return HOOD_MAX;
     }
 
     @Override
     public double getHoodUsableMin() {
-        return 0;
+        return HOOD_USABLE_MIN;
     }
 
     @Override
     public double getHoodUsableMax() {
-        return 0;
+        return HOOD_USABLE_MAX;
     }
 
     @Override
