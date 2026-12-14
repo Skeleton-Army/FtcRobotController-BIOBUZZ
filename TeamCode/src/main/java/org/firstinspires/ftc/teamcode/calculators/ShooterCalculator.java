@@ -14,6 +14,5 @@ public interface ShooterCalculator {
      *
      * @return Calculated {@link ShooterSolution} holding RPM, turret angle, and hood angle
      */
-    ShooterSolution calculate(
-            Pose robotPose, Pose goalPose);
+    ShooterSolution calculate(Pose robotPose, Pose goalPose);
 }

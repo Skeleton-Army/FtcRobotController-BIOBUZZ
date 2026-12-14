@@ -65,7 +65,6 @@ public class BasicShooterCalculator implements ShooterCalculator {
      * @param goalPose the goal's pose
      * @return a ShooterSolution with all the calculated values (rpm, hood angle, hood angle reachability)
      */
-
     @Override
     public ShooterSolution calculate(Pose robotPose, Pose goalPose) {
         double cosHeading = Math.cos(robotPose.heading());
