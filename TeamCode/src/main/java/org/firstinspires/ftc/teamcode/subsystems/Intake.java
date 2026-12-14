@@ -38,7 +38,7 @@ public class Intake extends SubsystemBase {
         intake.set(0);
     }
 
-    public boolean getStall() {
+    public boolean isStalling() {
         double current = intake.getCurrent(CurrentUnit.AMPS);
         double currentThreshold = INTAKE_STALL_CURRENT_THRESHOLD;
 
