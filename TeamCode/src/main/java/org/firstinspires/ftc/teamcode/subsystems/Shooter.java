@@ -81,7 +81,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public boolean isReadyToShoot() {
-        return turret.reachedAngle() && flywheel.isReadyToShoot() && hood.isAtTarget();
+        return turret.reachedAngle() && flywheel.isReadyToShoot();
     }
 
     public void enable() {
