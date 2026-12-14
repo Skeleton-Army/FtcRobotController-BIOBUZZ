@@ -2,23 +2,27 @@
 <Robot type="FirstInspires-FTC">
     <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
         <LynxModule name="Expansion Hub 2" port="2">
-            <goBILDA5202SeriesMotor name="transfer" port="0" />
-            <goBILDA5202SeriesMotor name="flywheel" port="1" />
-            <goBILDA5202SeriesMotor name="intake" port="2" />
-            <goBILDA5202SeriesMotor name="turret" port="3" />
-            <Servo name="hood" port="0" />
-            <Servo name="stopper" port="4" />
-            <Servo name="servo2" port="5" />
+            <goBILDA5202SeriesMotor name="pollenFlywheel" port="0" />
+            <goBILDA5202SeriesMotor name="intake" port="1" />
+            <goBILDA5202SeriesMotor name="nectarFlywheel" port="2" />
+            <goBILDA5202SeriesMotor name="transfer" port="3" />
+            <ContinuousRotationServo name="pollenTurret" port="0" />
+            <Servo name="nectarStopper" port="1" />
+            <Servo name="pollenHood" port="4" />
+            <Servo name="nectarHood" port="5" />
+            <AnalogInput name="pollenEncoder" port="0" />
+            <AnalogInput name="nectarEncoder" port="1" />
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
             <goBILDA5202SeriesMotor name="leftFront" port="0" />
             <goBILDA5202SeriesMotor name="leftBack" port="1" />
             <goBILDA5202SeriesMotor name="rightFront" port="2" />
             <goBILDA5202SeriesMotor name="rightBack" port="3" />
-            <AnalogInput name="nectarTurretEncoder" port="0" />
-            <AnalogInput name="pollenTurretEncoder" port="1" />
-            <ControlHubImuBHI260AP name="imu" port="0" bus="0" />
+            <Servo name="pollenStopper" port="0" />
+            <ContinuousRotationServo name="nectarTurret" port="1" />
+            <AnalogInput name="currentMeter" port="0" />
             <goBILDAPinpoint name="pinpoint" port="0" bus="1" />
+            <ControlHubImuBHI260AP name="imu" port="0" bus="0" />
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

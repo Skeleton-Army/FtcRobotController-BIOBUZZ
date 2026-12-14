@@ -1,17 +1,18 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.config.IntakeConfig.*;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
+import org.firstinspires.ftc.teamcode.config.IntakeConfig;
 
 public class Feeder extends SubsystemBase {
     private final MotorEx intake;
+    private final IntakeConfig config;
 
-    public Feeder(final HardwareMap hardwareMap) {
-        intake = new MotorEx(hardwareMap, INTAKE_NAME, INTAKE_MOTOR);
-        intake.setInverted(INTAKE_INVERTED);
+    public Feeder(final HardwareMap hardwareMap, IntakeConfig intakeConfig) {
+        config = intakeConfig;
+        intake = new MotorEx(hardwareMap, config.getIntakeName(), config.getIntakeMotor());
+        intake.setInverted(config.isIntakeInverted());
     }
 
     public double getRPM() {
@@ -20,11 +21,11 @@ public class Feeder extends SubsystemBase {
     }
 
     public void start() {
-        intake.set(INTAKE_POWER);
+        intake.set(config.getIntakePower());
     }
 
     public void reverse() {
-        intake.set(-INTAKE_POWER);
+        intake.set(-config.getIntakePower());
     }
 
     public void stop() {

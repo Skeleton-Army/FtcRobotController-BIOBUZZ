@@ -5,6 +5,9 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import org.firstinspires.ftc.teamcode.config.IntakeConfig;
+import org.firstinspires.ftc.teamcode.config.stopper.StopperConfig;
+import org.firstinspires.ftc.teamcode.config.stopper.pollen.PollenStopperConfig;
 
 public class Intake extends SubsystemBase {
 
@@ -13,9 +16,17 @@ public class Intake extends SubsystemBase {
     private final Stopper stopper;
 
     public Intake(HardwareMap hardwareMap) {
-        feeder = new Feeder(hardwareMap);
-        transfer = new Transfer(hardwareMap);
-        stopper = new Stopper(hardwareMap);
+        this(hardwareMap, new IntakeConfig(), new PollenStopperConfig());
+    }
+
+    public Intake(HardwareMap hardwareMap, StopperConfig stopperConfig) {
+        this(hardwareMap, new IntakeConfig(), stopperConfig);
+    }
+
+    public Intake(HardwareMap hardwareMap, IntakeConfig intakeConfig, StopperConfig stopperConfig) {
+        feeder = new Feeder(hardwareMap, intakeConfig);
+        transfer = new Transfer(hardwareMap, intakeConfig);
+        stopper = new Stopper(hardwareMap, stopperConfig);
     }
 
     public Command intake() {
@@ -30,7 +41,6 @@ public class Intake extends SubsystemBase {
                 new InstantCommand(transfer::start, transfer), new InstantCommand(stopper::release, stopper));
     }
 
-    // Eject from the whole intake subsystem
     public Command eject() {
         return new ParallelCommandGroup(
                 new InstantCommand(feeder::reverse, feeder),
@@ -38,7 +48,6 @@ public class Intake extends SubsystemBase {
                 new InstantCommand(stopper::block, stopper));
     }
 
-    // Eject only from feeder
     public Command ejectIntake() {
         return new ParallelCommandGroup(
                 new InstantCommand(feeder::reverse, feeder), new InstantCommand(stopper::block, stopper));
