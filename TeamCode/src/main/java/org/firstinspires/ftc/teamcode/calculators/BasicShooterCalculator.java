@@ -114,16 +114,4 @@ public class BasicShooterCalculator implements ShooterCalculator {
     public boolean isHoodAngleValid(double hoodAngleDegrees) {
         return hoodAngleDegrees >= minHoodAngleDeg && hoodAngleDegrees <= maxHoodAngleDeg;
     }
-
-    public double calculateTurretAngleDegrees(
-            double robotX, double robotY, double robotHeading, double goalX, double goalY) {
-        double cosHeading = Math.cos(robotHeading);
-        double sinHeading = Math.sin(robotHeading);
-
-        double turretX = robotX + turretOffsetForward * cosHeading - turretOffsetLeft * sinHeading;
-        double turretY = robotY + turretOffsetForward * sinHeading + turretOffsetLeft * cosHeading;
-
-        double angleRadians = Math.atan2(goalY - turretY, goalX - turretX);
-        return Math.toDegrees(angleRadians);
-    }
 }
