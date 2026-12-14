@@ -126,12 +126,4 @@ public class BasicShooterCalculator implements ShooterCalculator {
         double angleRadians = Math.atan2(goalY - turretY, goalX - turretX);
         return Math.toDegrees(angleRadians);
     }
-
-    private static double normalizeAngle(double angleRadians) {
-        double angle = angleRadians % (2.0 * Math.PI);
-        if (angle < 0.0) {
-            angle += 2.0 * Math.PI;
-        }
-        return angle;
-    }
 }
