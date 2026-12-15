@@ -159,8 +159,10 @@ public class AutonomousApp extends CommandOpMode {
     private Path getScorePathFar() {
         return curve(COLLECT_POSE, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
                 .heading(Interpolator.piecewise()
-                        .until(0.35, Interpolator.constant(COLLECT_POSE))
-                        .until(1.0000, Interpolator.linear(COLLECT_POSE, SCORE_POSE_FAR)));
+                        .until(0.15, Interpolator.constant(COLLECT_POSE))
+                        .until(0.30, Interpolator.linear(COLLECT_POSE, new Pose(0,0,Math.toRadians(-90))))
+                        .until(0.70, Interpolator.constant(new Pose (0,0,Math.toRadians(-90))))
+                        .until(1.00, Interpolator.linear(new Pose(0,0,Math.toRadians(-90)), SCORE_POSE_FAR)));
     }
 
     private Path getParkPathShootClose(Parking parking) {
