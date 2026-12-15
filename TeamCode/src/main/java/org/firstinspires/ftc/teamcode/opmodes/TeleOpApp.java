@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import com.seattlesolvers.solverslib.gamepad.TriggerReader;
 import com.skeletonarmy.marrow.BulkCaching;
 import com.skeletonarmy.marrow.LynxUtil;
 import com.pedropathing.paths.Path;
@@ -24,16 +25,18 @@ public class TeleOpApp extends CommandOpMode {
     private Follower follower;
     private Intake intake;
     private GamepadEx gamepad;
+    private TriggerReader leftTrigger;
+    private TriggerReader rightTrigger;
     private double halfRobotWidth = 17.323 / 2; //intake side - new robot is 405mm and 412mm (yet to be checked which one is which)
     private double halfRobotLength = 17.785 / 2; //other side
     private final Pose startPose = new Pose(halfRobotWidth, halfRobotLength, Math.toRadians(0));
-    private boolean previousButtonB = false;
-    private long lastPressButtonB = 0;
+    private boolean previousLeftTrigger = false;
+    private long lastPressLeftTrigger = 0;
     private boolean isHoldingIntake = false;
     private boolean isToggledOn = false;
 
     private final int minThreshold = 150;
-    private boolean currentButtonB;
+    private boolean currentLeftTrigger;
 
     private final Pose flowerRedGarden = new Pose(15, 46, Math.toRadians(180));
     private final Pose flowerRedParking = new Pose(43, 124, Math.toRadians(90));
@@ -218,15 +221,19 @@ public class TeleOpApp extends CommandOpMode {
 
         gamepad = new GamepadEx(gamepad1);
 
-        gamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenHeld(new InstantCommand(intake::releaseIntake));
-        gamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenReleased(new InstantCommand(intake::stopIntake));
+        leftTrigger = new TriggerReader(gamepad, GamepadKeys.Trigger.LEFT_TRIGGER);
+        rightTrigger = new TriggerReader(gamepad, GamepadKeys.Trigger.RIGHT_TRIGGER);
 
-        gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(new InstantCommand(() -> goToPose(calculateClosestFlower())));
+        gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenHeld(new InstantCommand(intake::releaseIntake));
+        gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenReleased(new InstantCommand(intake::stopIntake));
+
+        gamepad.getGamepadButton(GamepadKeys.Button.CROSS).whenPressed(new InstantCommand(() -> goToPose(calculateClosestFlower())));
 
         gamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE).whenPressed(new InstantCommand(() -> resetPosition()));
         gamepad.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(new InstantCommand(() -> goToReset()));
 
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(new InstantCommand(() -> driveManual()));
+        gamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(new InstantCommand()); //flower intake
     }
 
     @Override
@@ -240,17 +247,17 @@ public class TeleOpApp extends CommandOpMode {
 
         follower.update();
 
-        currentButtonB = gamepad1.b;
+        currentLeftTrigger = leftTrigger.isDown();
 
         // 1. RISING EDGE: Button was just pressed down this loop cycle
-        if (currentButtonB && !previousButtonB) {
-            lastPressButtonB = System.currentTimeMillis();
+        if (currentLeftTrigger && !previousLeftTrigger) {
+            lastPressLeftTrigger = System.currentTimeMillis();
             isHoldingIntake = false;
         }
 
         // 2. WHILE HELD: Button is currently being held down
-        if (currentButtonB) {
-            long passedTime = System.currentTimeMillis() - lastPressButtonB;
+        if (currentLeftTrigger) {
+            long passedTime = System.currentTimeMillis() - lastPressLeftTrigger;
 
             // If held past your minThreshold, activate hold mode and start intake
             if (passedTime > minThreshold && !isHoldingIntake) {
@@ -261,8 +268,8 @@ public class TeleOpApp extends CommandOpMode {
             }
         }
         // 3. FALLING EDGE: Button was just released this loop cycle
-        else if (previousButtonB) {
-            long passedTime = System.currentTimeMillis() - lastPressButtonB;
+        else if (previousLeftTrigger) {
+            long passedTime = System.currentTimeMillis() - lastPressLeftTrigger;
 
             // Short tap (under minThreshold): flip the toggle state
             if (passedTime <= minThreshold) {
@@ -286,7 +293,12 @@ public class TeleOpApp extends CommandOpMode {
         }
 
         // Update the previous button state for the next loop iteration
-        previousButtonB = currentButtonB;
+        previousLeftTrigger = currentLeftTrigger;
+
+        if (rightTrigger.isDown()) {
+            //Shoot
+        }
+
         Pose closestFlower = calculateClosestFlower();
         String flowerName;
         boolean inMiddle = false;
