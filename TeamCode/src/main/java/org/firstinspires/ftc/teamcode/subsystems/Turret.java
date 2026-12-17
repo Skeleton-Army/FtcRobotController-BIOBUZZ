@@ -44,7 +44,7 @@ public class Turret extends SubsystemBase {
     public Turret(final HardwareMap hardwareMap, TurretConfig turretConfig, final Supplier<Pose> poseSupplier) {
         super();
         config = turretConfig;
-        encoder = new MotorEx(hardwareMap, config.getTurretName()).encoder;
+        encoder = new MotorEx(hardwareMap, config.getEncoderMotorName()).encoder;
         encoder.setDistancePerPulse((Math.PI * 2) / (config.getTurretMotor().getCPR() * config.getGearRatio()));
 
         turret = new CRServo(hardwareMap, config.getTurretName());

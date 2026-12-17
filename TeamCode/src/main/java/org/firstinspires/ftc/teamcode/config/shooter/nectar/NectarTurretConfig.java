@@ -7,6 +7,12 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 @Config
 public class NectarTurretConfig implements TurretConfig {
     private static String NAME = "nectarTurret";
+    private static String ENCODER_MOTOR_NAME = "";
+
+    @Override
+    public String getEncoderMotorName() {
+        return ENCODER_MOTOR_NAME;
+    }
 
     @Override
     public String getTurretName() {
