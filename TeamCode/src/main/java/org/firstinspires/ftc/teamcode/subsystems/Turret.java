@@ -29,9 +29,6 @@ public class Turret extends SubsystemBase {
     private long lastTargetUpdateTime = 0;
     private boolean emergencyStop = false;
     private double voltage;
-    private double lastRawAngle = 0;
-    private double accumulatedAngle = 0;
-    private boolean hasLastRawAngle = false;
     private double lastEncoderPos = 0;
     private long lastEncoderTime = 0;
     private boolean hasLastEncoderSample = false;
@@ -102,7 +99,6 @@ public class Turret extends SubsystemBase {
         encoder.reset();
         hasWrappedTarget = false;
         lastWrappedTarget = 0;
-        hasLastRawAngle = false;
         hasLastEncoderSample = false;
         stallVelocity = 0;
     }
@@ -219,17 +215,7 @@ public class Turret extends SubsystemBase {
             return Angle.normalizeSigned(rawAngle);
         }
 
-        if (!hasLastRawAngle) {
-            lastRawAngle = rawAngle;
-            accumulatedAngle = Angle.normalizeSigned(rawAngle);
-            hasLastRawAngle = true;
-        } else {
-            double delta = Angle.normalizeSigned(rawAngle - lastRawAngle);
-            accumulatedAngle += delta;
-            lastRawAngle = rawAngle;
-        }
-
-        return accumulatedAngle;
+        return rawAngle;
     }
 
     private void updateTurretPID() {
