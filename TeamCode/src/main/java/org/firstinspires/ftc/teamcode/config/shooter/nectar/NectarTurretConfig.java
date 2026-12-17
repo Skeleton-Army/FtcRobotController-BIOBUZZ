@@ -169,4 +169,9 @@ public class NectarTurretConfig implements TurretConfig {
     public double getTravelTimeThreshold() {
         return TRAVEL_TIME_THRESHOLD;
     }
+
+    @Override
+    public boolean isTurretInfinite() {
+        return false;
+    }
 }
