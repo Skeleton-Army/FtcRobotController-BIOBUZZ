@@ -58,5 +58,6 @@ public interface TurretConfig {
     double getTravelTimeThreshold();
 
     boolean isTurretInfinite();
+
     String getEncoderMotorName();
 }

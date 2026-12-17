@@ -18,28 +18,48 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 import org.firstinspires.ftc.teamcode.utils.MathUtilities;
 
 public class Turret extends SubsystemBase {
-    private boolean disabled = false;
+
+    // =========================================================================
+    // Hardware & Configuration
+    // =========================================================================
+    private final CRServo turret;
+    private final Motor.Encoder encoder;
+    private final TurretConfig config;
+    private final Supplier<Pose> poseSupplier;
+
+    // =========================================================================
+    // Control Loop & PID Target Tracking
+    // =========================================================================
+    private final PIDController turretPID;
+    private Pose targetPose;
     private double lastWrappedTarget = 0;
     private boolean hasWrappedTarget = false;
-    private double filteredTargetVel = 0;
-    private double filteredTargetAccel = 0;
+
+    // =========================================================================
+    // Kinematics & Velocity Filtering
+    // =========================================================================
     private double targetVel = 0;
     private double lastTargetAngle = 0;
-    private double stallVelocity = 0;
     private long lastTargetUpdateTime = 0;
-    private boolean emergencyStop = false;
-    private double voltage;
+    private double filteredTargetVel = 0;
+    private double filteredTargetAccel = 0;
+
+    // =========================================================================
+    // Encoder Sampling State
+    // =========================================================================
     private double lastEncoderPos = 0;
     private long lastEncoderTime = 0;
     private boolean hasLastEncoderSample = false;
+
+    // =========================================================================
+    // Safety, Power & Timers
+    // =========================================================================
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
-    private Pose targetPose;
-    private final CRServo turret;
-    private final PIDController turretPID;
-    private final Supplier<Pose> poseSupplier;
-    private final Motor.Encoder encoder;
-    private final TurretConfig config;
+    private boolean disabled = false;
+    private boolean emergencyStop = false;
+    private double stallVelocity = 0;
+    private double voltage;
 
     public Turret(final HardwareMap hardwareMap, TurretConfig turretConfig, final Supplier<Pose> poseSupplier) {
         super();
