@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 @Config
 public class PollenTurretConfig implements TurretConfig {
     public static String TURRET_NAME = "pollenTurret";
+    public static String ENCODER_MOTOR_NAME = "";
     public static double GEAR_RATIO = (double) 111 / 11;
 
     public static double TURRET_KP = 12;
@@ -27,6 +28,7 @@ public class PollenTurretConfig implements TurretConfig {
     public static double TURRET_MIN = Math.toRadians(-90);
     public static double TURRET_MAX = Math.toRadians(90);
     public static boolean TURRET_WRAP = true;
+    public static boolean IS_TURRET_INFINITE = true;
 
     public static double TURRET_POSITION_TOLERANCE = 0.02;
     public static double TURRET_VELOCITY_TOLERANCE = 0.1;
@@ -172,5 +174,15 @@ public class PollenTurretConfig implements TurretConfig {
     @Override
     public double getTravelTimeThreshold() {
         return TRAVEL_TIME_THRESHOLD;
+    }
+
+    @Override
+    public boolean isTurretInfinite() {
+        return IS_TURRET_INFINITE;
+    }
+
+    @Override
+    public String getEncoderMotorName() {
+        return ENCODER_MOTOR_NAME;
     }
 }
