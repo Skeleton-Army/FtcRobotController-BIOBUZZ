@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.config.shooter.interfaces;
 
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
+import org.firstinspires.ftc.teamcode.utils.Polynomial;
 
 public interface FlywheelConfig {
     String getFlywheelName();
@@ -38,4 +39,6 @@ public interface FlywheelConfig {
     double getFlywheelAccelFilterAlpha();
 
     double getMinDtSeconds();
+
+    Polynomial getModel();
 }
