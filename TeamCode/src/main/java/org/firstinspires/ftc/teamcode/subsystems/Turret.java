@@ -121,10 +121,14 @@ public class Turret extends SubsystemBase {
 
     public void disable() {
         disabled = true;
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
     }
 
     public void enable() {
         disabled = false;
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
     }
 
     private double[] calculateNetTargetKinematics() {
@@ -196,16 +200,8 @@ public class Turret extends SubsystemBase {
         lastTargetUpdateTime = time;
     }
 
-    private double wrapToTarget(
-            double current, double target, double min, double max, boolean wrap, double lastCommanded) {
+    private double wrapToTarget(double current, double target, double min, double max, double lastCommanded) {
         double closest = current + MathUtils.normalizeAngle(target - current, false, AngleUnit.RADIANS);
-
-        if (config.isTurretInfinite()) {
-            min = Double.NEGATIVE_INFINITY;
-            max = Double.POSITIVE_INFINITY;
-        }
-
-        if (!wrap) return MathUtils.clamp(closest, min, max);
 
         boolean closestInRange = closest >= min && closest <= max;
 
@@ -304,20 +300,20 @@ public class Turret extends SubsystemBase {
     }
 
     private void setTargetAngle(double targetAngleRad) {
-        double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
+        double setPoint;
+        if (config.isTurretInfinite()) {
+            double measuredPos = getAngle();
+            double error = Angle.normalizeSigned(targetAngleRad - measuredPos);
+            setPoint = measuredPos + error;
+        } else {
+            double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
+            setPoint = wrapToTarget(lastCmd, targetAngleRad, config.getTurretMin(), config.getTurretMax(), lastCmd);
+        }
 
-        double wrapped = wrapToTarget(
-                lastCmd,
-                targetAngleRad,
-                config.getTurretMin(),
-                config.getTurretMax(),
-                !config.isTurretInfinite(),
-                lastCmd);
-
-        lastWrappedTarget = wrapped;
+        lastWrappedTarget = setPoint;
         hasWrappedTarget = true;
 
-        turretPID.setSetPoint(wrapped);
+        turretPID.setSetPoint(setPoint);
     }
 
     private boolean isTurretDamaged() {
