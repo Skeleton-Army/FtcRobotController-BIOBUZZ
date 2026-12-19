@@ -1,13 +1,13 @@
 package org.firstinspires.ftc.teamcode.config.shooter.interfaces;
 
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
-
 public interface TurretConfig {
     String getTurretName();
 
-    Motor.GoBILDA getTurretMotor();
+    String getEncoderName();
 
     double getGearRatio();
+
+    double getEncoderCPR();
 
     double getTurretKp();
 
@@ -41,8 +41,6 @@ public interface TurretConfig {
 
     double getTurretMax();
 
-    boolean isTurretWrap();
-
     double getTurretPositionTolerance();
 
     double getTurretVelocityTolerance();
@@ -58,6 +56,4 @@ public interface TurretConfig {
     double getTravelTimeThreshold();
 
     boolean isTurretInfinite();
-
-    String getEncoderMotorName();
 }

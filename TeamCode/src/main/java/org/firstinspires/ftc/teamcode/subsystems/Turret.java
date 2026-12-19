@@ -64,8 +64,8 @@ public class Turret extends SubsystemBase {
     public Turret(final HardwareMap hardwareMap, TurretConfig turretConfig, final Supplier<Pose> poseSupplier) {
         super();
         config = turretConfig;
-        encoder = new MotorEx(hardwareMap, config.getEncoderMotorName()).encoder;
-        encoder.setDistancePerPulse((Math.PI * 2) / (config.getTurretMotor().getCPR() * config.getGearRatio()));
+        encoder = new MotorEx(hardwareMap, config.getEncoderName()).encoder;
+        encoder.setDistancePerPulse((Math.PI * 2) / (config.getEncoderCPR() * config.getGearRatio()));
 
         turret = new CRServo(hardwareMap, config.getTurretName());
         turretPID = new PIDController(config.getTurretKp(), config.getTurretKi(), config.getTurretKd());
@@ -85,10 +85,6 @@ public class Turret extends SubsystemBase {
     @Override
     public void periodic() {
         startupTimer.start();
-
-        if (isTurretDamaged()) {
-            emergencyStop = true;
-        }
 
         if (emergencyStop || disabled) {
             turret.stopMotor();
@@ -216,26 +212,27 @@ public class Turret extends SubsystemBase {
         double wrapped = (closest < min) ? closest + 2 * Math.PI : closest - 2 * Math.PI;
         boolean wrappedInRange = wrapped >= min && wrapped <= max;
 
+        // Only one side is valid -> unambiguous
         if (closestInRange && !wrappedInRange) return closest;
         if (!closestInRange && wrappedInRange) return wrapped;
 
+        // From here on, only two cases remain: both valid (overlap band) or neither valid (deadzone).
         if (closestInRange) {
+            // Overlap band: both sides are technically legal. Stick with
+            // whichever is closer to what we last commanded, to avoid flip-flop.
             double distToClosest = Math.abs(closest - lastCommanded);
             double distToWrapped = Math.abs(wrapped - lastCommanded);
             return (distToClosest <= distToWrapped) ? closest : wrapped;
         }
 
+        // Neither side reachable -> true deadzone, clamp to nearest limit
         return (closest < min) ? min : max;
     }
 
+    /** Current turret position in radians. */
     private double getAngle() {
         double rawAngle = encoder.getDistance();
-
-        if (!config.isTurretInfinite()) {
-            return Angle.normalizeSigned(rawAngle);
-        }
-
-        return rawAngle;
+        return Angle.normalizeSigned(rawAngle);
     }
 
     private void updateTurretPID() {
