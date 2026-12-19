@@ -108,9 +108,7 @@ public class Constants {
 
     @NonNull
     public static Follower create(HardwareMap h, PinpointLocalizer.ResetMode resetMode) {
-        String ssid = NetworkConnectionHandler.getInstance().getDeviceName();
-
-        if (Bots.ssidToBot(ssid) == Bots.SECONDARY) {
+        if (Bots.ACTIVE == Bots.SECONDARY) {
             return createSecondary(h, resetMode);
         }
         return createPrimary(h, resetMode);
@@ -152,27 +150,21 @@ public class Constants {
     }
 
     public static MecanumConfig getMecanumConfig() {
-        String ssid = NetworkConnectionHandler.getInstance().getDeviceName();
-
-        if (Bots.ssidToBot(ssid) == Bots.SECONDARY) {
+        if (Bots.ACTIVE == Bots.SECONDARY) {
             return secondaryDrivetrainConfig;
         }
         return primaryDrivetrainConfig;
     }
 
     public static PinpointConfig getPinpointConfig() {
-        String ssid = NetworkConnectionHandler.getInstance().getDeviceName();
-
-        if (Bots.ssidToBot(ssid) == Bots.SECONDARY) {
+        if (Bots.ACTIVE == Bots.SECONDARY) {
             return secondaryLocalizerConfig;
         }
         return primaryLocalizerConfig;
     }
 
     public static ForesightConfig getForesightConfig() {
-        String ssid = NetworkConnectionHandler.getInstance().getDeviceName();
-
-        if (Bots.ssidToBot(ssid) == Bots.SECONDARY) {
+        if (Bots.ACTIVE == Bots.SECONDARY) {
             return secondaryForesightConfig;
         }
 
