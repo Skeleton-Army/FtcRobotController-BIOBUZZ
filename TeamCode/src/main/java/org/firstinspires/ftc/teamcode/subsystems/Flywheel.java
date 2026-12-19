@@ -203,7 +203,7 @@ public class Flywheel extends SubsystemBase {
     }
 
     private double getUnfilteredRPM() {
-        double motorTPS = flywheel.getCorrectedVelocity();
+        double motorTPS = -flywheel.getCorrectedVelocity();
         return (motorTPS * SECONDS_PER_MINUTE) / flywheel.getCPR();
     }
 

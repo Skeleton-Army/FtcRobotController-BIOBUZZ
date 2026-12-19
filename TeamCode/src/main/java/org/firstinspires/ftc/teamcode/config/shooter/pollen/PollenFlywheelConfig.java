@@ -9,9 +9,8 @@ import org.firstinspires.ftc.teamcode.utils.Polynomial;
 public class PollenFlywheelConfig implements FlywheelConfig {
     public static String FLYWHEEL_NAME = "pollenFlywheel";
     public static MotorEx.GoBILDA FLYWHEEL_MOTOR = MotorEx.GoBILDA.BARE;
-    public static boolean FLYWHEEL_INVERTED = true;
+    public static boolean FLYWHEEL_INVERTED = false;
     public static double FLYWHEEL_GEAR_RATIO = 1.0;
-
     public static double FLYWHEEL_KP = 0.06;
     public static double FLYWHEEL_KI = 0;
     public static double FLYWHEEL_KD = 0;
