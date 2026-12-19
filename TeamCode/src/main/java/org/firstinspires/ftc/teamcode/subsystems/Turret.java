@@ -47,8 +47,8 @@ public class Turret extends SubsystemBase {
     public Turret(final HardwareMap hardwareMap, TurretConfig turretConfig, final Supplier<Pose> poseSupplier) {
         super();
         config = turretConfig;
-        encoder = new MotorEx(hardwareMap, config.getTurretName()).encoder;
-        encoder.setDistancePerPulse((Math.PI * 2) / (config.getTurretMotor().getCPR() * config.getGearRatio()));
+        encoder = new MotorEx(hardwareMap, config.getEncoderName()).encoder;
+        encoder.setDistancePerPulse((Math.PI * 2) / (config.getEncoderCPR() * config.getGearRatio()));
 
         turret = new CRServo(hardwareMap, config.getTurretName());
         turretPID = new PIDController(config.getTurretKp(), config.getTurretKi(), config.getTurretKd());
@@ -68,10 +68,6 @@ public class Turret extends SubsystemBase {
     @Override
     public void periodic() {
         startupTimer.start();
-
-        if (isTurretDamaged()) {
-            emergencyStop = true;
-        }
 
         if (emergencyStop || disabled) {
             turret.stopMotor();
@@ -220,22 +216,7 @@ public class Turret extends SubsystemBase {
     /** Current turret position in radians. */
     private double getAngle() {
         double rawAngle = encoder.getDistance();
-
-        if (!config.isTurretInfinite()) {
-            return Angle.normalizeSigned(rawAngle);
-        }
-
-        if (!hasLastRawAngle) {
-            lastRawAngle = rawAngle;
-            accumulatedAngle = Angle.normalizeSigned(rawAngle);
-            hasLastRawAngle = true;
-        } else {
-            double delta = Angle.normalizeSigned(rawAngle - lastRawAngle);
-            accumulatedAngle += delta;
-            lastRawAngle = rawAngle;
-        }
-
-        return accumulatedAngle;
+        return Angle.normalizeSigned(rawAngle);
     }
 
     private void updateTurretPID() {

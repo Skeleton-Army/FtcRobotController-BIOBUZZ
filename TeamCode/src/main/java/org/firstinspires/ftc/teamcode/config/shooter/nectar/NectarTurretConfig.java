@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.config.shooter.nectar;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 
 @Config
 public class NectarTurretConfig implements TurretConfig {
     public static String NAME = "nectarTurret";
-    public static Motor.GoBILDA TURRET_MOTOR = Motor.GoBILDA.RPM_1150;
-    public static double GEAR_RATIO = 0;
+    public static String ENCODER_NAME = "transfer";
+    public static double GEAR_RATIO = (double) 170 / 38;
+    public static double ENCODER_CPR = 8192;
     public static double TURRET_KP = 0;
     public static double TURRET_KI = 0;
     public static double TURRET_KD = 0;
@@ -40,14 +40,18 @@ public class NectarTurretConfig implements TurretConfig {
     }
 
     @Override
-    @Deprecated
-    public Motor.GoBILDA getTurretMotor() {
-        return TURRET_MOTOR;
+    public String getEncoderName() {
+        return ENCODER_NAME;
     }
 
     @Override
     public double getGearRatio() {
         return GEAR_RATIO;
+    }
+
+    @Override
+    public double getEncoderCPR() {
+        return ENCODER_CPR;
     }
 
     @Override
@@ -172,6 +176,6 @@ public class NectarTurretConfig implements TurretConfig {
 
     @Override
     public boolean isTurretInfinite() {
-        return false;
+        return true;
     }
 }

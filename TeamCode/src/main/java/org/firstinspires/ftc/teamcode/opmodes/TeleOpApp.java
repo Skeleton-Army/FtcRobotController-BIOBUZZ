@@ -5,16 +5,14 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Pose;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
-import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.LynxUtil;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.calculators.BasicShooterCalculator;
 import org.firstinspires.ftc.teamcode.calculators.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
@@ -37,7 +35,7 @@ public class TeleOpApp extends CommandOpMode {
         LynxUtil.setBulkCachingMode(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         follower = Constants.createPrimary(hardwareMap, PinpointLocalizer.ResetMode.NONE);
-        follower.setPose(new Pose(0, 0));
+        follower.setPose(new Pose(15.94 / 2, 16.22 / 2));
         intake = new Intake(hardwareMap);
         pollenShooterConfig = new PollenShooterConfig();
         basicShooterCalculator = new BasicShooterCalculator(pollenShooterConfig, 0.0, 0.0);
@@ -68,6 +66,9 @@ public class TeleOpApp extends CommandOpMode {
         telemetry.addData("hood angle", shooter.getHood().getHoodAngle());
         telemetry.addData("rpm", shooter.getFlywheel().getRPM());
         telemetry.addData("solution", shooter.getCurrentSolution());
+        telemetry.addData("turret angle", shooter.getTurret().getAngle(AngleUnit.DEGREES));
+        telemetry.addData("rpm flywheel:", shooter.getFlywheel().getRPM());
+        telemetry.update();
     }
 
     @Override

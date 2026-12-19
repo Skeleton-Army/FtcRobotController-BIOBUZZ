@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.config.shooter.pollen;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 
 @Config
 public class PollenTurretConfig implements TurretConfig {
     public static String TURRET_NAME = "pollenTurret";
-    public static double GEAR_RATIO = (double) 111 / 11;
-
+    public static String ENCODER_NAME = "intake";
+    public static double GEAR_RATIO = (double) 170 / 38;
+    public static double ENCODER_CPR = 8192;
     public static double TURRET_KP = 12;
     public static double TURRET_KI = 2;
     public static double TURRET_KD = 0.3;
@@ -45,14 +45,18 @@ public class PollenTurretConfig implements TurretConfig {
     }
 
     @Override
-    @Deprecated
-    public Motor.GoBILDA getTurretMotor() {
-        return Motor.GoBILDA.RPM_1150;
+    public String getEncoderName() {
+        return ENCODER_NAME;
     }
 
     @Override
     public double getGearRatio() {
         return GEAR_RATIO;
+    }
+
+    @Override
+    public double getEncoderCPR() {
+        return ENCODER_CPR;
     }
 
     @Override

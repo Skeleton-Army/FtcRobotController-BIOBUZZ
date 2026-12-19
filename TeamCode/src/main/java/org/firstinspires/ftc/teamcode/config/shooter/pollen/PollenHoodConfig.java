@@ -9,7 +9,7 @@ public class PollenHoodConfig implements HoodConfig {
     public static String HOOD_NAME = "pollenHood";
     public static boolean HOOD_INVERTED = true;
 
-    public static double HOOD_POSSIBLE_MIN = 0.2;
+    public static double HOOD_POSSIBLE_MIN = 0;
     public static double HOOD_POSSIBLE_MAX = 1.0;
 
     public static double HOOD_MIN = Math.toRadians(47);
