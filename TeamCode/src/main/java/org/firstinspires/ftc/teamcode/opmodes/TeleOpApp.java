@@ -67,7 +67,7 @@ public class TeleOpApp extends CommandOpMode {
         telemetry.addData("rpm", shooter.getFlywheel().getRPM());
         telemetry.addData("solution", shooter.getCurrentSolution());
         telemetry.addData("turret angle", shooter.getTurret().getAngle(AngleUnit.DEGREES));
-        telemetry.addData("rpm flywheel:", shooter.getFlywheel().getRPM());
+        telemetry.addData("target rpm", shooter.getFlywheel().getTargetRPM());
         telemetry.update();
     }
 

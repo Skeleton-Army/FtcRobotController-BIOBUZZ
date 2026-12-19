@@ -11,11 +11,11 @@ public class PollenFlywheelConfig implements FlywheelConfig {
     public static MotorEx.GoBILDA FLYWHEEL_MOTOR = MotorEx.GoBILDA.BARE;
     public static boolean FLYWHEEL_INVERTED = false;
     public static double FLYWHEEL_GEAR_RATIO = 1.0;
-    public static double FLYWHEEL_KP = 0.06;
+    public static double FLYWHEEL_KP = 0.018;
     public static double FLYWHEEL_KI = 0;
-    public static double FLYWHEEL_KD = 0;
-    public static double FLYWHEEL_KS = 1.2;
-    public static double FLYWHEEL_KV = 0.0049;
+    public static double FLYWHEEL_KD = 0.002;
+    public static double FLYWHEEL_KS = 1;
+    public static double FLYWHEEL_KV = 0.0044867;
     public static double FLYWHEEL_KA = 0.008;
 
     public static double STALL_TIMEOUT = 3;
