@@ -86,4 +86,8 @@ public class Intake extends SubsystemBase {
     public void blockNectarStopper() {
         nectarStopper.block();
     }
+
+    public void startTransfer() {
+        transfer.start();
+    }
 }
