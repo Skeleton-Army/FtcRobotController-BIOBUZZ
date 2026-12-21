@@ -3,8 +3,8 @@
     <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
         <LynxModule name="Expansion Hub 2" port="2">
             <goBILDA5202SeriesMotor name="nectarFlywheel" port="0" />
-            <goBILDA5202SeriesMotor name="transfer" port="1" />
-            <goBILDA5202SeriesMotor name="intake" port="2" />
+            <goBILDA5202SeriesMotor name="transfer" port="2" />
+            <goBILDA5202SeriesMotor name="intake" port="1" />
             <goBILDA5202SeriesMotor name="pollenFlywheel" port="3" />
             <Servo name="pollenHood" port="1" />
             <ContinuousRotationServo name="pollenTurret" port="2" />
