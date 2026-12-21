@@ -7,7 +7,7 @@
             <goBILDA5202SeriesMotor name="intake" port="1" />
             <goBILDA5202SeriesMotor name="pollenFlywheel" port="3" />
             <Servo name="pollenHood" port="1" />
-            <ContinuousRotationServo name="pollenTurret" port="2" />
+            <ContinuousRotationServo name="nectarTurret" port="2" />
             <Servo name="nectarStopper" port="3" />
             <Servo name="nectarHood" port="5" />
             <AnalogInput name="pollenEncoder" port="0" />
@@ -18,7 +18,7 @@
             <goBILDA5202SeriesMotor name="leftFront" port="1" />
             <goBILDA5202SeriesMotor name="leftBack" port="2" />
             <goBILDA5202SeriesMotor name="rightFront" port="3" />
-            <ContinuousRotationServo name="nectarTurret" port="0" />
+            <ContinuousRotationServo name="pollenTurret" port="0" />
             <Servo name="pollenStopper" port="5" />
             <AnalogInput name="currentMeter" port="0" />
             <goBILDAPinpoint name="pinpoint" port="0" bus="1" />
