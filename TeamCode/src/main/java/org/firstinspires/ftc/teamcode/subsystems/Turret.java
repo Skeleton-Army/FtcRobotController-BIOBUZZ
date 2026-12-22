@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDController;
+import com.seattlesolvers.solverslib.hardware.motors.CRServo;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.MathUtils;
 import com.skeletonarmy.marrow.TimerEx;
@@ -16,32 +18,56 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 import org.firstinspires.ftc.teamcode.utils.MathUtilities;
 
 public class Turret extends SubsystemBase {
-    private final MotorEx turret;
-    private final PIDController turretPID;
+
+    // =========================================================================
+    // Hardware & Configuration
+    // =========================================================================
+    private final CRServo turret;
+    private final Motor.Encoder encoder;
     private final TurretConfig config;
-    private boolean disabled = false;
+    private final Supplier<Pose> poseSupplier;
+
+    // =========================================================================
+    // Control Loop & PID Target Tracking
+    // =========================================================================
+    private final PIDController turretPID;
+    private Pose targetPose;
     private double lastWrappedTarget = 0;
     private boolean hasWrappedTarget = false;
-    private double filteredTargetVel = 0;
-    private double filteredTargetAccel = 0;
+
+    // =========================================================================
+    // Kinematics & Velocity Filtering
+    // =========================================================================
     private double targetVel = 0;
     private double lastTargetAngle = 0;
     private long lastTargetUpdateTime = 0;
-    private boolean emergencyStop = false;
-    private double voltage;
+    private double filteredTargetVel = 0;
+    private double filteredTargetAccel = 0;
+
+    // =========================================================================
+    // Encoder Sampling State
+    // =========================================================================
+    private double lastEncoderPos = 0;
+    private long lastEncoderTime = 0;
+    private boolean hasLastEncoderSample = false;
+
+    // =========================================================================
+    // Safety, Power & Timers
+    // =========================================================================
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
-    private Pose targetPose;
-    private final Supplier<Pose> poseSupplier;
+    private boolean disabled = false;
+    private boolean emergencyStop = false;
+    private double stallVelocity = 0;
+    private double voltage;
 
     public Turret(final HardwareMap hardwareMap, TurretConfig turretConfig, final Supplier<Pose> poseSupplier) {
         super();
         config = turretConfig;
-        turret = new MotorEx(hardwareMap, config.getTurretName(), config.getTurretMotor());
-        turret.setRunMode(MotorEx.RunMode.RawPower);
-        turret.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
-        turret.setDistancePerPulse((Math.PI * 2) / (turret.getCPR() * config.getGearRatio()));
+        encoder = new MotorEx(hardwareMap, config.getEncoderName()).encoder;
+        encoder.setDistancePerPulse((Math.PI * 2) / (config.getEncoderCPR() * config.getGearRatio()));
 
+        turret = new CRServo(hardwareMap, config.getTurretName());
         turretPID = new PIDController(config.getTurretKp(), config.getTurretKi(), config.getTurretKd());
         turretPID.setTolerance(config.getTurretPositionTolerance(), config.getTurretVelocityTolerance());
 
@@ -59,10 +85,6 @@ public class Turret extends SubsystemBase {
     @Override
     public void periodic() {
         startupTimer.start();
-
-        if (!emergencyStop && isTurretDamaged()) {
-            emergencyStop = true;
-        }
 
         if (emergencyStop || disabled) {
             turret.stopMotor();
@@ -85,20 +107,31 @@ public class Turret extends SubsystemBase {
         return angleUnit == AngleUnit.DEGREES ? Math.toDegrees(getTargetAngle()) : getTargetAngle();
     }
 
+    public double getWrappedTargetAngle() {
+        return turretPID.getSetPoint();
+    }
+
     public void resetTurret() {
-        turret.resetEncoder();
-        turret.setRunMode(MotorEx.RunMode.RawPower);
+        encoder.reset();
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
+        hasLastEncoderSample = false;
+        stallVelocity = 0;
     }
 
     public void disable() {
         disabled = true;
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
     }
 
     public void enable() {
         disabled = false;
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
     }
 
-    public double[] getNetTargetKinematics() {
+    private double[] calculateNetTargetKinematics() {
         long currentTime = System.nanoTime();
         double currentTargetAngle = turretPID.getSetPoint();
 
@@ -167,35 +200,38 @@ public class Turret extends SubsystemBase {
         lastTargetUpdateTime = time;
     }
 
-    private double wrapToTarget(
-            double current, double target, double min, double max, boolean wrap, double lastCommanded) {
-        double delta = Math.atan2(Math.sin(target - current), Math.cos(target - current));
-        double closest = current + delta;
-
-        if (!wrap) return MathUtils.clamp(closest, min, max);
+    private double wrapToTarget(double current, double target, double min, double max, double lastCommanded) {
+        double closest = current + MathUtils.normalizeAngle(target - current, false, AngleUnit.RADIANS);
 
         boolean closestInRange = closest >= min && closest <= max;
 
         double wrapped = (closest < min) ? closest + 2 * Math.PI : closest - 2 * Math.PI;
         boolean wrappedInRange = wrapped >= min && wrapped <= max;
 
+        // Only one side is valid -> unambiguous
         if (closestInRange && !wrappedInRange) return closest;
         if (!closestInRange && wrappedInRange) return wrapped;
 
+        // From here on, only two cases remain: both valid (overlap band) or neither valid (deadzone).
         if (closestInRange) {
+            // Overlap band: both sides are technically legal. Stick with
+            // whichever is closer to what we last commanded, to avoid flip-flop.
             double distToClosest = Math.abs(closest - lastCommanded);
             double distToWrapped = Math.abs(wrapped - lastCommanded);
             return (distToClosest <= distToWrapped) ? closest : wrapped;
         }
 
+        // Neither side reachable -> true deadzone, clamp to nearest limit
         return (closest < min) ? min : max;
     }
 
+    /** Current turret position in radians. */
     private double getAngle() {
-        return turret.getDistance();
+        double rawAngle = encoder.getDistance();
+        return Angle.normalizeSigned(rawAngle);
     }
 
-    public void updateTurretPID() {
+    private void updateTurretPID() {
         if (shouldDisableTurret()) {
             turret.set(0);
             return;
@@ -203,14 +239,19 @@ public class Turret extends SubsystemBase {
 
         double pid = computePID();
 
-        double[] netKinematics = getNetTargetKinematics();
+        double[] netKinematics = calculateNetTargetKinematics();
         double ffBase = computeFeedforward(netKinematics[0], netKinematics[1]);
 
         double totalRequest = pid + ffBase;
         double staticComp = computeStaticComp(totalRequest);
 
         double desiredVoltage = clampVoltage(totalRequest + staticComp);
-        turret.set(desiredVoltage / voltage);
+
+        if (voltage != 0) {
+            turret.set(desiredVoltage / voltage);
+        } else {
+            turret.set(0);
+        }
     }
 
     private boolean shouldDisableTurret() {
@@ -218,7 +259,7 @@ public class Turret extends SubsystemBase {
     }
 
     private double computePID() {
-        double measuredPos = turret.getDistance();
+        double measuredPos = getAngle();
 
         double pid = turretPID.calculate(measuredPos);
         double error = turretPID.getPositionError();
@@ -259,23 +300,44 @@ public class Turret extends SubsystemBase {
     }
 
     private void setTargetAngle(double targetAngleRad) {
-        double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
+        double setPoint;
+        if (config.isTurretInfinite()) {
+            double measuredPos = getAngle();
+            double error = Angle.normalizeSigned(targetAngleRad - measuredPos);
+            setPoint = measuredPos + error;
+        } else {
+            double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
+            setPoint = wrapToTarget(lastCmd, targetAngleRad, config.getTurretMin(), config.getTurretMax(), lastCmd);
+        }
 
-        double wrapped = wrapToTarget(
-                lastCmd, targetAngleRad, config.getTurretMin(), config.getTurretMax(), config.isTurretWrap(), lastCmd);
-
-        lastWrappedTarget = wrapped;
+        lastWrappedTarget = setPoint;
         hasWrappedTarget = true;
 
-        turretPID.setSetPoint(wrapped);
+        turretPID.setSetPoint(setPoint);
     }
 
     private boolean isTurretDamaged() {
+        long now = System.nanoTime();
+        double pos = encoder.getDistance();
+
+        if (!hasLastEncoderSample) {
+            lastEncoderPos = pos;
+            lastEncoderTime = now;
+            hasLastEncoderSample = true;
+            stallVelocity = 0;
+        }
+
+        double dt = (now - lastEncoderTime) / 1e9;
+        if (dt > config.getMinUpdateDt()) {
+            stallVelocity = Angle.normalizeSigned(pos - lastEncoderPos) / dt;
+            lastEncoderPos = pos;
+            lastEncoderTime = now;
+        }
+
         boolean motorTryingToMove = Math.abs(turret.getRawPower()) > config.getStallMinPower();
+        boolean turretMoving = Math.abs(stallVelocity) > config.getStallMinVelocity();
 
-        boolean turretNotMoving = Math.abs(turret.getVelocity()) < config.getStallMinVelocity();
-
-        boolean isStalling = motorTryingToMove && turretNotMoving;
+        boolean isStalling = motorTryingToMove && !turretMoving;
 
         if (isStalling) {
             stallTimer.start();
@@ -285,6 +347,7 @@ public class Turret extends SubsystemBase {
                 return true;
             }
         } else {
+            stallTimer.restart();
             stallTimer.pause();
         }
 
