@@ -25,11 +25,11 @@ public class NectarTurretConfig implements TurretConfig {
     public static double MAX_TARGET_ACCEL = 0;
     public static double TURRET_MIN = 0;
     public static double TURRET_MAX = 0;
-    public static boolean TURRET_WRAP = false;
+    public static boolean IS_INVERTED = false;
     public static double TURRET_POSITION_TOLERANCE = 0;
     public static double TURRET_VELOCITY_TOLERANCE = 0;
     public static double TURRET_OFFSET_X = 0;
-    public static double TURRET_OFFSET_Y = 0;
+    public static double TURRET_OFFSET_Y = 0.1;
     public static double STALL_MIN_VELOCITY = 0;
     public static double STALL_MIN_POWER = 0;
     public static double TRAVEL_TIME_THRESHOLD = 0;
@@ -135,11 +135,6 @@ public class NectarTurretConfig implements TurretConfig {
     }
 
     @Override
-    public boolean isTurretWrap() {
-        return TURRET_WRAP;
-    }
-
-    @Override
     public double getTurretPositionTolerance() {
         return TURRET_POSITION_TOLERANCE;
     }
@@ -177,5 +172,10 @@ public class NectarTurretConfig implements TurretConfig {
     @Override
     public boolean isTurretInfinite() {
         return true;
+    }
+
+    @Override
+    public boolean isInverted() {
+        return IS_INVERTED;
     }
 }

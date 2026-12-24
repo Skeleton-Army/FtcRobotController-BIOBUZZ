@@ -9,12 +9,12 @@ public class PollenTurretConfig implements TurretConfig {
     public static String ENCODER_NAME = "intake";
     public static double GEAR_RATIO = (double) 170 / 38;
     public static double ENCODER_CPR = 8192;
-    public static double TURRET_KP = 0;
+    public static double TURRET_KP = 2;
     public static double TURRET_KI = 0;
     public static double TURRET_KD = 0;
     public static double TURRET_KV = 0;
     public static double TURRET_KA = 0;
-    public static double TURRET_KS = 0;
+    public static double TURRET_KS = 0; // 1.5;
     public static double TURRET_DERIVATIVE_GAIN = 0.8;
     public static double TURRET_SECOND_DERIVATIVE_GAIN = 0.8;
     public static double TURRET_IZONE = Math.toRadians(30);
@@ -26,14 +26,15 @@ public class PollenTurretConfig implements TurretConfig {
 
     public static double TURRET_MIN = Math.toRadians(-90);
     public static double TURRET_MAX = Math.toRadians(90);
-    public static boolean TURRET_WRAP = true;
+    public static boolean IS_INVERTED = true;
     public static boolean IS_TURRET_INFINITE = true;
 
     public static double TURRET_POSITION_TOLERANCE = 0.02;
     public static double TURRET_VELOCITY_TOLERANCE = 0.1;
 
     public static double TURRET_OFFSET_X = 0;
-    public static double TURRET_OFFSET_Y = 0;
+
+    public static double TURRET_OFFSET_Y = -4;
 
     public static double STALL_MIN_VELOCITY = 0.05;
     public static double STALL_MIN_POWER = 0.3;
@@ -140,11 +141,6 @@ public class PollenTurretConfig implements TurretConfig {
     }
 
     @Override
-    public boolean isTurretWrap() {
-        return TURRET_WRAP;
-    }
-
-    @Override
     public double getTurretPositionTolerance() {
         return TURRET_POSITION_TOLERANCE;
     }
@@ -182,5 +178,10 @@ public class PollenTurretConfig implements TurretConfig {
     @Override
     public boolean isTurretInfinite() {
         return IS_TURRET_INFINITE;
+    }
+
+    @Override
+    public boolean isInverted() {
+        return IS_INVERTED;
     }
 }

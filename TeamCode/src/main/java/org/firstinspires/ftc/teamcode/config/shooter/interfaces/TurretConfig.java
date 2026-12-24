@@ -41,8 +41,6 @@ public interface TurretConfig {
 
     double getTurretMax();
 
-    boolean isTurretWrap();
-
     double getTurretPositionTolerance();
 
     double getTurretVelocityTolerance();
@@ -58,4 +56,6 @@ public interface TurretConfig {
     double getTravelTimeThreshold();
 
     boolean isTurretInfinite();
+
+    boolean isInverted();
 }

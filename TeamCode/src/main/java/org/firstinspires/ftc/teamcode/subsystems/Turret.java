@@ -49,8 +49,8 @@ public class Turret extends SubsystemBase {
         config = turretConfig;
         encoder = new MotorEx(hardwareMap, config.getEncoderName()).encoder;
         encoder.setDistancePerPulse((Math.PI * 2) / (config.getEncoderCPR() * config.getGearRatio()));
-
         turret = new CRServo(hardwareMap, config.getTurretName());
+        turret.setInverted(config.isInverted());
         turretPID = new PIDController(config.getTurretKp(), config.getTurretKi(), config.getTurretKd());
         turretPID.setTolerance(config.getTurretPositionTolerance(), config.getTurretVelocityTolerance());
 
@@ -74,6 +74,7 @@ public class Turret extends SubsystemBase {
             return;
         }
 
+        // TODO: Apply target from the Shooter class, not from here.
         setTargetAngle(getTargetAngle());
         updateTurretPID();
     }
@@ -105,10 +106,14 @@ public class Turret extends SubsystemBase {
 
     public void disable() {
         disabled = true;
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
     }
 
     public void enable() {
         disabled = false;
+        hasWrappedTarget = false;
+        lastWrappedTarget = 0;
     }
 
     private double[] calculateNetTargetKinematics() {
@@ -180,16 +185,8 @@ public class Turret extends SubsystemBase {
         lastTargetUpdateTime = time;
     }
 
-    private double wrapToTarget(
-            double current, double target, double min, double max, boolean wrap, double lastCommanded) {
+    private double wrapToTarget(double current, double target, double min, double max, double lastCommanded) {
         double closest = current + MathUtils.normalizeAngle(target - current, false, AngleUnit.RADIANS);
-
-        if (config.isTurretInfinite()) {
-            min = Double.NEGATIVE_INFINITY;
-            max = Double.POSITIVE_INFINITY;
-        }
-
-        if (!wrap) return MathUtils.clamp(closest, min, max);
 
         boolean closestInRange = closest >= min && closest <= max;
 
@@ -233,13 +230,9 @@ public class Turret extends SubsystemBase {
         double totalRequest = pid + ffBase;
         double staticComp = computeStaticComp(totalRequest);
 
-        double desiredVoltage = clampVoltage(totalRequest + staticComp);
-
-        if (voltage != 0) {
-            turret.set(desiredVoltage / voltage);
-        } else {
-            turret.set(0);
-        }
+        // CR servo takes power in [-1, 1]; battery voltage must not scale it.
+        double output = MathUtils.clamp(totalRequest + staticComp, -1.0, 1.0);
+        turret.set(output);
     }
 
     private boolean shouldDisableTurret() {
@@ -248,7 +241,6 @@ public class Turret extends SubsystemBase {
 
     private double computePID() {
         double measuredPos = getAngle();
-
         double pid = turretPID.calculate(measuredPos);
         double error = turretPID.getPositionError();
 
@@ -264,18 +256,14 @@ public class Turret extends SubsystemBase {
     }
 
     private double computeStaticComp(double totalRequest) {
-        if (Math.abs(totalRequest) >= config.getTurretMinVoltage()) {
-            return (totalRequest > 0) ? config.getTurretKs() : -config.getTurretKs();
-        }
-        return 0;
-    }
-
-    private double clampVoltage(double desiredVoltage) {
-        return Math.max(-voltage, Math.min(voltage, desiredVoltage));
+        return (totalRequest > 0) ? config.getTurretKs() : -config.getTurretKs();
+        // if (Math.abs(totalRequest) >= config.getTurretMinVoltage()) {
+        // }
+        // return 0;
     }
 
     private double calculateTargetAngle(Pose targetPose, Pose robotPose) {
-        double heading = robotPose.heading();
+        double heading = Angle.normalizeSigned(robotPose.heading());
         double turretX = robotPose.x()
                 + config.getTurretOffsetX() * Math.cos(heading)
                 - config.getTurretOffsetY() * Math.sin(heading);
@@ -287,21 +275,22 @@ public class Turret extends SubsystemBase {
         return Angle.normalizeSigned(fieldAngle - heading);
     }
 
-    private void setTargetAngle(double targetAngleRad) {
-        double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
+    public void setTargetAngle(double targetAngleRad) {
+        double setPoint;
+        targetAngleRad = Angle.normalizeSigned(targetAngleRad);
+        if (config.isTurretInfinite()) {
+            double measuredPos = getAngle();
+            double error = Angle.normalizeSigned(targetAngleRad - measuredPos);
+            setPoint = measuredPos + error;
+        } else {
+            double lastCmd = hasWrappedTarget ? lastWrappedTarget : getAngle();
+            setPoint = wrapToTarget(lastCmd, targetAngleRad, config.getTurretMin(), config.getTurretMax(), lastCmd);
+        }
 
-        double wrapped = wrapToTarget(
-                lastCmd,
-                targetAngleRad,
-                config.getTurretMin(),
-                config.getTurretMax(),
-                !config.isTurretInfinite(),
-                lastCmd);
-
-        lastWrappedTarget = wrapped;
+        lastWrappedTarget = setPoint;
         hasWrappedTarget = true;
 
-        turretPID.setSetPoint(wrapped);
+        turretPID.setSetPoint(setPoint);
     }
 
     private boolean isTurretDamaged() {
@@ -348,5 +337,20 @@ public class Turret extends SubsystemBase {
 
     public void setTargetPose(Pose target) {
         targetPose = target;
+    }
+
+    public double getVelocity() {
+        return encoder.getCorrectedVelocity() * config.getEncoderCPR();
+    }
+
+    public double getTargetVelocity() {
+        return filteredTargetVel;
+    }
+
+    public double distanceFromGoal() {
+        return new Pose(
+                        poseSupplier.get().x() + config.getTurretOffsetX(),
+                        poseSupplier.get().y() + config.getTurretOffsetY())
+                .distance(targetPose);
     }
 }
