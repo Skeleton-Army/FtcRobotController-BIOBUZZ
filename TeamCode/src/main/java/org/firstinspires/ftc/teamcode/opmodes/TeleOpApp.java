@@ -97,6 +97,7 @@ public class TeleOpApp extends CommandOpMode {
         turretRecords.add(new TurretRecord(
                 follower.pose().x(),
                 follower.pose().y(),
+                follower.pose().heading(),
                 shooter.getTurret().getAngle(AngleUnit.RADIANS),
                 shooter.getTurret().getTargetAngle(AngleUnit.RADIANS),
                 getRuntime()));
@@ -172,13 +173,20 @@ public class TeleOpApp extends CommandOpMode {
         public final double timestamp;
         public final double robotX;
         public final double robotY;
+        public final double robotHead;
         public final double turretAngleRad;
         public final double turretTargetAngleRad;
 
         public TurretRecord(
-                double robotX, double robotY, double turretAngleRad, double turretTargetAngleRad, double timestamp) {
+                double robotX,
+                double robotY,
+                double robotHead,
+                double turretAngleRad,
+                double turretTargetAngleRad,
+                double timestamp) {
             this.robotX = robotX;
             this.robotY = robotY;
+            this.robotHead = robotHead;
             this.turretAngleRad = turretAngleRad;
             this.turretTargetAngleRad = turretTargetAngleRad;
             this.timestamp = timestamp;
