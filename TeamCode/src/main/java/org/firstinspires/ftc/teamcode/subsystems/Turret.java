@@ -37,6 +37,7 @@ public class Turret extends SubsystemBase {
     private boolean hasLastEncoderSample = false;
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
+    private boolean useTargetPose = true;
     private Pose targetPose;
     private final CRServo turret;
     private final PIDController turretPID;
@@ -58,6 +59,7 @@ public class Turret extends SubsystemBase {
         targetPose = Pose.zero();
 
         setTargetAngle(0);
+        useTargetPose = true;
 
         voltage = VoltageGetter.getInstance().getVoltage();
 
@@ -67,15 +69,13 @@ public class Turret extends SubsystemBase {
 
     @Override
     public void periodic() {
-        startupTimer.start();
 
         if (emergencyStop || disabled) {
             turret.stopMotor();
             return;
         }
 
-        // TODO: Apply target from the Shooter class, not from here.
-        setTargetAngle(getTargetAngle());
+        updateTargetAngle(getTargetAngle());
         updateTurretPID();
     }
 
@@ -276,6 +276,11 @@ public class Turret extends SubsystemBase {
     }
 
     public void setTargetAngle(double targetAngleRad) {
+        useTargetPose = false;
+        updateTargetAngle(targetAngleRad);
+    }
+
+    private void updateTargetAngle(double targetAngleRad) {
         double setPoint;
         targetAngleRad = Angle.normalizeSigned(targetAngleRad);
         if (config.isTurretInfinite()) {
@@ -337,10 +342,12 @@ public class Turret extends SubsystemBase {
 
     public void setTargetPose(Pose target) {
         targetPose = target;
+        useTargetPose = true;
     }
 
     public double getVelocity() {
-        return encoder.getCorrectedVelocity() * config.getEncoderCPR();
+        double tps = encoder.getCorrectedVelocity();
+        return (tps * 60) / config.getEncoderCPR();
     }
 
     public double getTargetVelocity() {

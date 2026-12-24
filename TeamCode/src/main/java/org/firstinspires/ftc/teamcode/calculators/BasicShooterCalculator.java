@@ -45,7 +45,7 @@ public class BasicShooterCalculator implements ShooterCalculator {
     private final ShooterConfig config;
 
     private static final double INCH_TO_METER = 0.0254;
-    public static double MPS_TO_RPM = 573;
+    public static double MPS_TO_RPM = 530;
 
     public BasicShooterCalculator(ShooterConfig config) {
         if (config == null) {
@@ -94,11 +94,8 @@ public class BasicShooterCalculator implements ShooterCalculator {
         // Keep physical hood bounds check
         boolean isHoodAngleReachable = isHoodAngleValid(hoodAngleDeg);
         double turretAngleDeg = Math.toDegrees(calculateTargetAngle(goalPose, new Pose(turretX, turretY)));
-        OpModeManager.getTelemetry()
-                .addData(
-                        "[ShooterCaclulator] Angle DEG",
-                        Math.toDegrees(calculateTargetAngle(goalPose, new Pose(turretX, turretY))));
-        return new ShooterSolution(targetRpm, hoodAngleDeg, isHoodAngleReachable);
+
+        return new ShooterSolution(targetRpm, turretAngleDeg, hoodAngleDeg, isHoodAngleReachable);
     }
 
     @Override

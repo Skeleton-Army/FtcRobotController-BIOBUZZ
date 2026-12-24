@@ -62,6 +62,7 @@ public class TeleOpApp extends CommandOpMode {
                 pollenShooterConfig,
                 basicShooterCalculator);
 
+        shooter.getTurret().disable();
         gamepad = new GamepadEx(gamepad1);
         gamepad.getGamepadButton(GamepadKeys.Button.A)
                 .whenActive(intake.intake())
@@ -80,7 +81,8 @@ public class TeleOpApp extends CommandOpMode {
     public void run() {
         super.run();
         LynxUtil.clearBulkCache(hardwareMap);
-        ManualDrive.driveOrHold(follower, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        //ManualDrive.driveOrHold(follower, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.left_stick_x);
         telemetry.addData("Hood/Angle", shooter.getHood().getHoodAngle());
         telemetry.addData("solution", shooter.getCurrentSolution());
         telemetry.addData("flywheel/TargetRPM", shooter.getFlywheel().getTargetRPM());
@@ -92,8 +94,10 @@ public class TeleOpApp extends CommandOpMode {
                 "turret/WrappedTargetAngle", Math.toDegrees(shooter.getTurret().getWrappedTargetAngle()));
         telemetry.addData("pedroPose/x", follower.pose().x());
         telemetry.addData("pedroPose/y", follower.pose().y());
-        telemetry.addData("pedroPose/heading", follower.pose().heading());
         telemetry.addData("Distance from Hive", shooter.getTurret().distanceFromGoal());
+        telemetry.addData("pedroPose/heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("turretIdeal", shooter.getCurrentSolution().getTurretAngleDegrees());
+        telemetry.addData("turret/Angle", shooter.getTurret().getAngle(AngleUnit.DEGREES));
 
         turretRecords.add(new TurretRecord(
                 follower.pose().x(),
