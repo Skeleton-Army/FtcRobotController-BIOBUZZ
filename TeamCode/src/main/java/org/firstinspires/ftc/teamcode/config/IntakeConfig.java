@@ -7,12 +7,12 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 public class IntakeConfig {
     public static String INTAKE_NAME = "intake";
     public static Motor.GoBILDA INTAKE_MOTOR = Motor.GoBILDA.RPM_1150;
-    public static double INTAKE_POWER = .5;
+    public static double INTAKE_POWER = 1;
     public static boolean INTAKE_INVERTED = false;
 
     public static String TRANSFER_NAME = "transfer";
     public static Motor.GoBILDA TRANSFER_MOTOR = Motor.GoBILDA.RPM_1150;
-    public static double TRANSFER_POWER = .5;
+    public static double TRANSFER_POWER = 1;
     public static boolean TRANSFER_INVERTED = true;
 
     public String getIntakeName() {
