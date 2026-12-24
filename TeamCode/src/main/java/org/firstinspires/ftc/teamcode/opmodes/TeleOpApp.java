@@ -6,6 +6,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
+import com.pedropathing.utils.Angle;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -97,9 +98,10 @@ public class TeleOpApp extends CommandOpMode {
         turretRecords.add(new TurretRecord(
                 follower.pose().x(),
                 follower.pose().y(),
-                follower.pose().heading(),
+                Angle.normalize(follower.pose().heading()),
                 shooter.getTurret().getAngle(AngleUnit.RADIANS),
                 shooter.getTurret().getTargetAngle(AngleUnit.RADIANS),
+                shooter.getTurret().distanceFromGoal(),
                 getRuntime()));
 
         follower.update();
@@ -134,10 +136,12 @@ public class TeleOpApp extends CommandOpMode {
 
         List<TurretRecord> recordsCopy = new ArrayList<>(turretRecords);
         try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
-            writer.println("timestamp,robotX,robotY,turretAngleRad,turretTargetAngleRad");
+            writer.println(
+                    "timestampSec,robotXInches,robotYInches,robotHeadRad,turretAngleRad,turretTargetAngleRad,distanceFromGoalInches");
             for (TurretRecord record : recordsCopy) {
                 writer.println(record.timestamp + "," + record.robotX + "," + record.robotY + ","
-                        + record.turretAngleRad + "," + record.turretTargetAngleRad);
+                        + record.robotHead + "," + record.turretAngleRad + ","
+                        + record.turretTargetAngleRad + "," + record.distanceFromGoal);
             }
             RobotLog.i(
                     "TeleOpApp",
@@ -176,6 +180,7 @@ public class TeleOpApp extends CommandOpMode {
         public final double robotHead;
         public final double turretAngleRad;
         public final double turretTargetAngleRad;
+        public final double distanceFromGoal;
 
         public TurretRecord(
                 double robotX,
@@ -183,12 +188,14 @@ public class TeleOpApp extends CommandOpMode {
                 double robotHead,
                 double turretAngleRad,
                 double turretTargetAngleRad,
+                double distanceFromGoal,
                 double timestamp) {
             this.robotX = robotX;
             this.robotY = robotY;
             this.robotHead = robotHead;
             this.turretAngleRad = turretAngleRad;
             this.turretTargetAngleRad = turretTargetAngleRad;
+            this.distanceFromGoal = distanceFromGoal;
             this.timestamp = timestamp;
         }
     }
