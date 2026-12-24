@@ -9,11 +9,13 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.HoodConfig;
 public class Hood extends SubsystemBase {
     private final ServoEx hood;
     private final HoodConfig config;
+    private boolean disabled;
 
     public Hood(final HardwareMap hardwareMap, HoodConfig hoodConfig) {
         super();
         config = hoodConfig;
         hood = new ServoEx(hardwareMap, config.getHoodName());
+        disabled = false;
     }
 
     public double getRawHoodPosition() {
@@ -47,6 +49,10 @@ public class Hood extends SubsystemBase {
      * @param angleRad the target hood angle in radians
      */
     public void setVerticalAngle(double angleRad) {
+        if (disabled) {
+            return;
+        }
+
         double clampedAngle = MathUtils.clamp(angleRad, config.getHoodUsableMin(), config.getHoodUsableMax());
 
         double t = (clampedAngle - config.getHoodMin()) / (config.getHoodMax() - config.getHoodMin());
@@ -68,5 +74,13 @@ public class Hood extends SubsystemBase {
      */
     public void home() {
         hood.set(config.getHoodMin());
+    }
+
+    public void disable() {
+        disabled = true;
+    }
+
+    public void enable() {
+        disabled = false;
     }
 }

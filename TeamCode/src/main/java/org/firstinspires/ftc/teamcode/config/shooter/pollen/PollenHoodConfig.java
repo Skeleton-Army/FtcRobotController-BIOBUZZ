@@ -7,18 +7,18 @@ import org.firstinspires.ftc.teamcode.utils.Polynomial;
 @Config
 public class PollenHoodConfig implements HoodConfig {
     public static String HOOD_NAME = "pollenHood";
-    public static boolean HOOD_INVERTED = true;
+    public static boolean HOOD_INVERTED = false;
 
     public static double HOOD_POSSIBLE_MIN = 0;
     public static double HOOD_POSSIBLE_MAX = 1.0;
 
-    public static double HOOD_MIN = Math.toRadians(47);
-    public static double HOOD_MAX = Math.toRadians(70);
+    public static double HOOD_MIN = Math.toRadians(60);
+    public static double HOOD_MAX = Math.toRadians(83);
 
-    public static Polynomial HOOD_MODEL = new Polynomial(91.254527, -43.7057, 14.328674, -1.136705);
+    public static Polynomial HOOD_MODEL = new Polynomial(99.08044793, -47.96393472, 17.42791622, -1.63310163);
 
-    public static double HOOD_USABLE_MIN = Math.toRadians(47);
-    public static double HOOD_USABLE_MAX = Math.toRadians(70);
+    public static double HOOD_USABLE_MIN = Math.toRadians(60);
+    public static double HOOD_USABLE_MAX = Math.toRadians(83);
 
     @Override
     public String getHoodName() {
