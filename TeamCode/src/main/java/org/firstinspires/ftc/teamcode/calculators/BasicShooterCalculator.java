@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.calculators;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Twist;
+import com.pedropathing.utils.Angle;
 import com.skeletonarmy.marrow.OpModeManager;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.utils.Polynomial;
@@ -11,6 +13,7 @@ import org.firstinspires.ftc.teamcode.utils.Polynomial;
  * exit-speed velocity conversions or speed-corridor range checks, while retaining
  * physical hood angle limit verification.
  */
+@Config
 public class BasicShooterCalculator implements ShooterCalculator {
 
     // ------------------------------------------------------------------
@@ -39,19 +42,22 @@ public class BasicShooterCalculator implements ShooterCalculator {
     /** Largest launch pitch (degrees) the hood can physically reach. From the config. */
     private final double maxHoodAngleDeg;
 
-    private static final double INCH_TO_METER = 0.0254;
-    private static final double MPS_TO_RPM = 265.0;
+    private final ShooterConfig config;
 
-    public BasicShooterCalculator(ShooterConfig config, double turretOffsetForward, double turretOffsetLeft) {
+    private static final double INCH_TO_METER = 0.0254;
+    public static double MPS_TO_RPM = 573;
+
+    public BasicShooterCalculator(ShooterConfig config) {
         if (config == null) {
             throw new IllegalArgumentException("ShooterConfig cannot be null");
         }
         this.flywheelRpmModel = config.getFlywheelConfig().getModel();
         this.hoodAngleModel = config.getHoodConfig().getModel();
-        this.turretOffsetForward = turretOffsetForward;
-        this.turretOffsetLeft = turretOffsetLeft;
+        this.turretOffsetForward = config.getTurretConfig().getTurretOffsetY();
+        this.turretOffsetLeft = config.getTurretConfig().getTurretOffsetX();
         this.minHoodAngleDeg = Math.toDegrees(config.getHoodConfig().getHoodMin());
         this.maxHoodAngleDeg = Math.toDegrees(config.getHoodConfig().getHoodMax());
+        this.config = config;
     }
 
     // ------------------------------------------------------------------
@@ -68,40 +74,36 @@ public class BasicShooterCalculator implements ShooterCalculator {
      */
     @Override
     public ShooterSolution calculate(Pose robotPose, Pose goalPose) {
-        double cosHeading = Math.cos(robotPose.heading());
-        double sinHeading = Math.sin(robotPose.heading());
-
         // Turret pivot position in field coordinates
-        double turretX = robotPose.x() + turretOffsetForward * cosHeading - turretOffsetLeft * sinHeading;
-        double turretY = robotPose.y() + turretOffsetForward * sinHeading + turretOffsetLeft * cosHeading;
+        double turretX = robotPose.x()
+                + turretOffsetForward * Math.cos(robotPose.heading())
+                - turretOffsetLeft * Math.cos(robotPose.heading());
+        double turretY = robotPose.y()
+                + turretOffsetForward * Math.sin(robotPose.heading())
+                + turretOffsetLeft * Math.sin(robotPose.heading());
 
         double dx = goalPose.x() - turretX;
         double dy = goalPose.y() - turretY;
         double distance = Math.hypot(dx, dy);
 
-        OpModeManager.getTelemetry().addData("goal x", goalPose.x());
-        OpModeManager.getTelemetry().addData("goal y", goalPose.y());
-        OpModeManager.getTelemetry().addData("turret x", turretX);
-        OpModeManager.getTelemetry().addData("turret y", turretY);
-        OpModeManager.getTelemetry().addData("distance", distance);
-
         // Direct polynomial outputs from distance
-
         double distanceM = distance * INCH_TO_METER;
         int targetRpm = (int) Math.round(flywheelRpmModel.evaluate(distanceM) * MPS_TO_RPM);
         double hoodAngleDeg = hoodAngleModel.evaluate(distanceM);
 
-        OpModeManager.getTelemetry().addData("hood Angle (calc)", hoodAngleDeg);
         // Keep physical hood bounds check
         boolean isHoodAngleReachable = isHoodAngleValid(hoodAngleDeg);
-        OpModeManager.getTelemetry().addData("isHoodAngleValid", isHoodAngleReachable);
-
+        double turretAngleDeg = Math.toDegrees(calculateTargetAngle(goalPose, new Pose(turretX, turretY)));
+        OpModeManager.getTelemetry()
+                .addData(
+                        "[ShooterCaclulator] Angle DEG",
+                        Math.toDegrees(calculateTargetAngle(goalPose, new Pose(turretX, turretY))));
         return new ShooterSolution(targetRpm, hoodAngleDeg, isHoodAngleReachable);
     }
 
     @Override
     public ShooterSolution calculate(Pose robotPose, Pose goalPose, Twist robotVelocity) {
-        return null;
+        return calculate(robotPose, goalPose);
     }
 
     // ------------------------------------------------------------------
@@ -113,11 +115,17 @@ public class BasicShooterCalculator implements ShooterCalculator {
     }
 
     public double calculateHoodAngleDegrees(double distance) {
-        OpModeManager.getTelemetry().addData("hood Angle (calc hood in calc)", hoodAngleModel.evaluate(distance));
         return hoodAngleModel.evaluate(distance);
     }
 
     public boolean isHoodAngleValid(double hoodAngleDegrees) {
         return hoodAngleDegrees >= minHoodAngleDeg && hoodAngleDegrees <= maxHoodAngleDeg;
+    }
+
+    private double calculateTargetAngle(Pose targetPose, Pose robotPose) {
+        double heading = Angle.normalizeSigned(robotPose.heading());
+
+        double fieldAngle = Math.atan2(targetPose.y() - robotPose.y(), targetPose.x() - robotPose.x());
+        return Angle.normalizeSigned(fieldAngle - heading);
     }
 }

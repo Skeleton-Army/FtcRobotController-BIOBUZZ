@@ -38,7 +38,7 @@ public class TeleOpApp extends CommandOpMode {
         follower.setPose(new Pose(15.94 / 2, 16.22 / 2));
         intake = new Intake(hardwareMap);
         pollenShooterConfig = new PollenShooterConfig();
-        basicShooterCalculator = new BasicShooterCalculator(pollenShooterConfig, 0.0, 0.0);
+        basicShooterCalculator = new BasicShooterCalculator(pollenShooterConfig);
         shooter = new Shooter(
                 hardwareMap,
                 () -> follower.pose(),
