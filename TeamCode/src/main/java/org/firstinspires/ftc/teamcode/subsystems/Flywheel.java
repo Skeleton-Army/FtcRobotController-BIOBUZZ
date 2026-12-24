@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
+import com.skeletonarmy.marrow.OpModeManager;
 import com.skeletonarmy.marrow.TimerEx;
 import java.util.concurrent.TimeUnit;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.FlywheelConfig;
@@ -60,22 +61,26 @@ public class Flywheel extends SubsystemBase {
         filteredRPM.update(getUnfilteredRPM());
         updateFilteredRPMAccel();
 
+        /*
         if (isFlywheelDamaged() && !emergencyStop) {
             flywheel.stopMotor();
             emergencyStop = true;
             return;
         }
 
+         */
         updateFlywheelPIDFiltered();
     }
 
     public boolean isFlywheelDamaged() {
         double currentRPM = Math.abs(getRPM());
-        double targetRPM = Math.abs(getTargetRPM());
+        double targetRPM = Math.abs(getTargetRPM()); // TODO: value that is absolute cant be negative
 
         // 1. Encoder Direction Check
         if ((getRPM() < -config.getWrongDirectionRpmThreshold() && targetRPM > 0)
                 || (getRPM() > config.getWrongDirectionRpmThreshold() && targetRPM < 0)) {
+            RobotLog.addGlobalWarningMessage("RPM: " + getRPM());
+            RobotLog.addGlobalWarningMessage("targetRpm: " + targetRPM);
             RobotLog.addGlobalWarningMessage("FLYWHEEL IS SPINNING IN THE WRONG DIRECTION.");
             return true;
         }
@@ -188,7 +193,6 @@ public class Flywheel extends SubsystemBase {
 
         // PID and FF now output volts directly
         double pid = flywheelPID.calculate(processVariable, speed);
-
         // Feedforward calculates based on TARGET (speed), not measurement
         double ff = (config.getFlywheelKs() * Math.signum(speed))
                 + (config.getFlywheelKv() * speed)
@@ -200,9 +204,11 @@ public class Flywheel extends SubsystemBase {
         desiredVoltage = Math.max(-voltage, Math.min(voltage, desiredVoltage));
 
         flywheel.set(desiredVoltage / voltage);
+        OpModeManager.getTelemetry().addData("flywheel/speed", speed);
+        OpModeManager.getTelemetry().addData("flywheel/process", processVariable);
     }
 
-    private double getUnfilteredRPM() {
+    public double getUnfilteredRPM() {
         double motorTPS = -flywheel.getCorrectedVelocity();
         return (motorTPS * SECONDS_PER_MINUTE) / flywheel.getCPR();
     }

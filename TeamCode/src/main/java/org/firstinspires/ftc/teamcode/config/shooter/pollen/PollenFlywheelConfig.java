@@ -28,7 +28,7 @@ public class PollenFlywheelConfig implements FlywheelConfig {
     public static double FLYWHEEL_ACCEL_FILTER_ALPHA = 0.3;
     public static double MIN_DT_SECONDS = 0.001;
 
-    public static Polynomial FLYWHEEL_MODEL = new Polynomial(5.88648648649, 0.324324324324);
+    public static Polynomial FLYWHEEL_MODEL = new Polynomial(4.7257, 0.7838);
 
     @Override
     public String getFlywheelName() {

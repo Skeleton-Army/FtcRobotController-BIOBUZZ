@@ -7,6 +7,7 @@ public class MovingAverage {
     private double runningSum = 0;
     private int index = 0;
     private int count = 0;
+    private double lastValue = Double.NaN;
 
     public MovingAverage(int windowSize) {
         if (windowSize <= 0) throw new IllegalArgumentException("windowSize must be positive");
@@ -19,6 +20,14 @@ public class MovingAverage {
 
     public void update(double value) {
         runningSum -= buffer[index];
+
+        // for each new sample
+        if (Math.abs(value) > 5000 || value < 0) {
+            if (Double.isNaN(lastValue)) return; // TODO: FIXIIIXXX PLZ TUNG SPEEDMAN
+            value = lastValue;
+        }
+
+        lastValue = value;
         buffer[index] = value;
         runningSum += value;
         index = (index + 1) % buffer.length;
