@@ -10,6 +10,9 @@ public class NectarShooterConfig implements ShooterConfig {
     private final HoodConfig hoodConfig;
     private final TurretConfig turretConfig;
 
+    public static double MIN_DISTANCE = 2.2; // meters
+    public static double MAX_DISTANCE = 0.35;
+
     public NectarShooterConfig() {
         this.flywheelConfig = new NectarFlywheelConfig();
         this.hoodConfig = new NectarHoodConfig();
@@ -29,5 +32,15 @@ public class NectarShooterConfig implements ShooterConfig {
     @Override
     public TurretConfig getTurretConfig() {
         return turretConfig;
+    }
+
+    @Override
+    public double getMinDistance() {
+        return MIN_DISTANCE;
+    }
+
+    @Override
+    public double getMaxDistance() {
+        return MAX_DISTANCE;
     }
 }

@@ -6,4 +6,8 @@ public interface ShooterConfig {
     HoodConfig getHoodConfig();
 
     TurretConfig getTurretConfig();
+
+    double getMinDistance();
+
+    double getMaxDistance();
 }

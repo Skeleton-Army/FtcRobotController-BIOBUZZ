@@ -80,8 +80,20 @@ public class Shooter extends SubsystemBase {
                 <= config.getFlywheelConfig().getRpmReachedThreshold();
     }
 
+    public boolean isInRange() {
+        double min = config.getMinDistance();
+        double max = config.getMaxDistance();
+        double distance = poseSupplier
+                .get()
+                .distance(HivePositions.getHivePose(poseSupplier.get().y()));
+        return !(distance < min) && !(distance > max);
+    }
+
     public boolean isReadyToShoot() {
-        return turret.reachedAngle() && flywheel.isReadyToShoot() && solution.isShotPossible();
+        if (solution == null) {
+            return false;
+        }
+        return turret.reachedAngle() && flywheel.isReadyToShoot() && solution.isShotPossible() && isInRange();
     }
 
     public void enable() {
@@ -127,23 +139,20 @@ public class Shooter extends SubsystemBase {
         if (solution == null) {
             return;
         }
-
         this.solution = solution;
+        /*
+        if (!isReadyToShoot()) {
+            return;
+        }
+         */
         flywheel.setRPM(solution.getFlywheelRPM());
         hood.setVerticalAngle(Math.toRadians(solution.getHoodAngleDegrees()));
+        // turret.setTargetAngle(Math.toRadians(solution.getTurretAngleDegrees()));
     }
 
     public void updateTarget(Pose targetPose) {
         if (targetPose != null && calculator != null) {
             Pose currentPose = poseSupplier.get();
-            if (currentPose == null) {
-                return;
-            }
-
-            Velocity velocity = velocitySupplier.get();
-            double vx = velocity != null ? velocity.vx : 0.0;
-            double vy = velocity != null ? velocity.vy : 0.0;
-            double currentFlywheelRpm = flywheel.getRPM();
 
             ShooterSolution solution = calculator.calculate(currentPose, targetPose);
             turret.setTargetPose(targetPose);
