@@ -9,12 +9,12 @@ public class PollenTurretConfig implements TurretConfig {
     public static String ENCODER_NAME = "intake";
     public static double GEAR_RATIO = (double) 170 / 38;
     public static double ENCODER_CPR = 8192;
-    public static double TURRET_KP = 2;
+    public static double TURRET_KP = 0.8;
     public static double TURRET_KI = 0;
     public static double TURRET_KD = 0;
-    public static double TURRET_KV = 0;
-    public static double TURRET_KA = 0;
-    public static double TURRET_KS = 0.1; // 1.5;
+    public static double TURRET_KV = 0.085;
+    public static double TURRET_KA = 0.0; // 0.008
+    public static double TURRET_KS = 0.1;
     public static double TURRET_DERIVATIVE_GAIN = 0.8;
     public static double TURRET_SECOND_DERIVATIVE_GAIN = 0.8;
     public static double TURRET_IZONE = Math.toRadians(30);
