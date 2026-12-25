@@ -78,9 +78,12 @@ public class TeleOpApp extends CommandOpMode {
         telemetry.addData("Distance from Hive", shooter.getTurret().distanceFromGoal());
         telemetry.addData("pedroPose/heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("turretIdeal", shooter.getCurrentSolution().getTurretAngleDegrees());
-        telemetry.addData("turret/Angle", shooter.getTurret().getAngle(AngleUnit.DEGREES));
+        telemetry.addData("turret/Angle", shooter.getTurret().getAngle(AngleUnit.RADIANS));
+        telemetry.addData("turret/WrappedTargetAngle", shooter.getTurret().getWrappedTargetAngle());
         telemetry.addData("pedroPose/heading", follower.pose().heading());
-        telemetry.addData("turreut/velocity", shooter.getTurret().getVelocity());
+        telemetry.addData("turret/Velocity", shooter.getTurret().getVelocity());
+        telemetry.addData("turret/TargetVelocity", shooter.getTurret().getTargetVelocity());
+        telemetry.addData("turret/PidError", shooter.getTurret().getPidError(AngleUnit.RADIANS));
         follower.update();
         telemetry.update();
     }
