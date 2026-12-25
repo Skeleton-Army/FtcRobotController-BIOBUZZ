@@ -82,7 +82,7 @@ public class TeleOpApp extends CommandOpMode {
         super.run();
         LynxUtil.clearBulkCache(hardwareMap);
         //ManualDrive.driveOrHold(follower, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-        follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.left_stick_x);
+        follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
         telemetry.addData("Hood/Angle", shooter.getHood().getHoodAngle());
         telemetry.addData("solution", shooter.getCurrentSolution());
         telemetry.addData("flywheel/TargetRPM", shooter.getFlywheel().getTargetRPM());
