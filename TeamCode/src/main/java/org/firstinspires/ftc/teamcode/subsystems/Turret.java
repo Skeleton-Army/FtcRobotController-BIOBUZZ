@@ -27,6 +27,8 @@ public class Turret extends SubsystemBase {
     private double filteredTargetVel = 0;
     private double filteredTargetAccel = 0;
     private double targetVel = 0;
+    private double knownTargetVel = Double.NaN;
+    private double knownTargetAccel = 0;
     private double lastTargetAngle = 0;
     private double lastVelocity = 0;
     private double stallVelocity = 0;
@@ -40,6 +42,7 @@ public class Turret extends SubsystemBase {
     private boolean hasLastEncoderSample = false;
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
+    private boolean useTargetPose = false;
     private Pose targetPose;
     private final CRServo turret;
     private final PIDController turretPID;
@@ -84,8 +87,10 @@ public class Turret extends SubsystemBase {
             return;
         }
 
-        // TODO: Apply target from the Shooter class, not from here.
-        setTargetAngle(getTargetAngle());
+        if (useTargetPose) {
+            updateTargetAngle(getTargetAngle());
+        }
+
         updateTurretPID();
     }
 
@@ -112,6 +117,10 @@ public class Turret extends SubsystemBase {
 
     public double getPidErrorRad() {
         return isEnabled() ? turretPID.getPositionError() : Double.NaN;
+    }
+
+    public double getPidError(AngleUnit angleUnit) {
+        return angleUnit == AngleUnit.RADIANS ? getPidErrorRad() : Math.toDegrees(getPidErrorRad());
     }
 
     public int getEncoderTicks() {
@@ -145,6 +154,19 @@ public class Turret extends SubsystemBase {
     private double[] calculateNetTargetKinematics() {
         long currentTime = System.nanoTime();
         double currentTargetAngle = turretPID.getSetPoint();
+
+        // Only valid for the update it was supplied for, so a held target goes back to zero velocity.
+        double suppliedTargetVel = knownTargetVel;
+        knownTargetVel = Double.NaN;
+
+        if (!Double.isNaN(suppliedTargetVel) && startupTimer.getElapsed() >= config.getStartupSettleTime()) {
+            targetVel = MathUtils.clamp(suppliedTargetVel, -config.getMaxTargetVel(), config.getMaxTargetVel());
+            filteredTargetVel = targetVel;
+            filteredTargetAccel =
+                    MathUtils.clamp(knownTargetAccel, -config.getMaxTargetAccel(), config.getMaxTargetAccel());
+            recordTargetSample(currentTargetAngle, currentTime);
+            return computeNetMotion();
+        }
 
         if (lastTargetUpdateTime == 0) {
             recordTargetSample(currentTargetAngle, currentTime);
@@ -309,7 +331,20 @@ public class Turret extends SubsystemBase {
     }
 
     public void setTargetAngle(double targetAngleRad) {
+        useTargetPose = false;
+        knownTargetVel = Double.NaN;
         updateTargetAngle(targetAngleRad);
+    }
+
+    /**
+     * Sets a moving target whose velocity and acceleration are already known, instead of estimating them from the
+     * change in angle.
+     * Call this every loop while the target is moving.
+     */
+    public void setTargetAngle(double targetAngleRad, double targetVelRadPerSec, double targetAccelRadPerSec2) {
+        setTargetAngle(targetAngleRad);
+        knownTargetVel = targetVelRadPerSec;
+        knownTargetAccel = targetAccelRadPerSec2;
     }
 
     private void updateTargetAngle(double targetAngleRad) {
@@ -374,6 +409,8 @@ public class Turret extends SubsystemBase {
 
     public void setTargetPose(Pose target) {
         targetPose = target;
+        useTargetPose = true;
+        knownTargetVel = Double.NaN;
     }
 
     /** Current turret angular velocity in radians per second. */
@@ -387,7 +424,16 @@ public class Turret extends SubsystemBase {
         return filteredTargetVel;
     }
 
+    /** Target turret angular acceleration in radians per second squared. */
+    public double getTargetAcceleration() {
+        return filteredTargetAccel;
+    }
+
     public double distanceFromGoal() {
         return getTurretPose(poseSupplier.get()).distance(targetPose);
+    }
+
+    public double getSetPoint() {
+        return turretPID.getSetPoint();
     }
 }
