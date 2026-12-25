@@ -41,7 +41,7 @@ public class TurretCalibration extends CommandOpMode {
     public void initialize() {
         LynxUtil.setBulkCachingMode(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
         follower = Constants.createPrimary(hardwareMap, PinpointLocalizer.ResetMode.RECALIBRATE_IMU);
-        turret = new Turret(hardwareMap, new PollenTurretConfig(), follower.localizer::pose);
+        turret = new Turret(hardwareMap, new PollenTurretConfig(), () -> follower.localizer.pose());
         turret.setTargetPose(HivePositions.AUDIENCE_HIVE);
         updateInitTelemetry();
     }
@@ -173,10 +173,12 @@ public class TurretCalibration extends CommandOpMode {
         } else {
             // Convert field position error to robot-relative forward and left commands.
             double c = Math.cos(heading), s = Math.sin(heading);
-            follower.drivetrain.drive(new DrivePowers(
-                    Range.clip(0.08 * (c * dx + s * dy), -0.22, 0.22),
-                    Range.clip(0.08 * (c * dy - s * dx), -0.22, 0.22),
-                    Range.clip(1.4 * dh, -0.55, 0.55)), true);
+            follower.drivetrain.drive(
+                    new DrivePowers(
+                            Range.clip(0.08 * (c * dx + s * dy), -0.22, 0.22),
+                            Range.clip(0.08 * (c * dy - s * dx), -0.22, 0.22),
+                            Range.clip(1.4 * dh, -0.55, 0.55)),
+                    true);
             telemetry.addData("Phase", "%d/%d %s", index + 1, plan.phases.size(), phaseName);
             telemetry.addLine("Press A for manual drive");
         }
