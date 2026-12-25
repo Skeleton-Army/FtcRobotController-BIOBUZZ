@@ -290,6 +290,9 @@ public class Turret extends SubsystemBase {
     }
 
     private double computePID() {
+        // TODO: Remove once the turret PID is tuned. Applies dashboard changes to the gains while running.
+        turretPID.setPID(config.getTurretKp(), config.getTurretKi(), config.getTurretKd());
+
         double measuredPos = getAngle();
         double pid = turretPID.calculate(measuredPos);
         double error = turretPID.getPositionError();
