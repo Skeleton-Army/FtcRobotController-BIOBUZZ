@@ -46,8 +46,10 @@ public class Constants {
         Controller primaryTranslationalLateral = Controller.proportional(0.7883712971927858);
         Controller secondaryTranslationalLateral = Controller.proportional(0.2912821286437014);
 
-        c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
-        c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+        c.forwardTranslational.set(
+                Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+        c.strafeTranslational.set(
+                Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
         c.coast.set(Controller.proportionalFeedforward(0.01280846618179506));
         c.brake.set(Controller.proportionalFeedforward(0.0108871962545258));
@@ -62,7 +64,6 @@ public class Constants {
         c.maxAchievableStrafeVelocity.set(51.210540478029614);
         c.naturalForwardDeceleration.set(38.3806034696496);
         c.naturalStrafeDeceleration.set(69.41922000871357);
-
     });
 
     private static final MecanumConfig secondaryDrivetrainConfig = primaryDrivetrainConfig;

@@ -11,11 +11,11 @@ public class TurretFeedforwardTunerConfig {
 
     public enum TestMode {
         IDLE,
-        MANUAL_VOLTAGE,   // Hold a constant voltage (good for sanity-checking direction / kS)
-        KS_RAMP,          // Slowly ramps voltage from 0 -> MAX_RAMP_VOLTS until motion starts
-        KV_STEPS,         // Steps through voltage levels to measure steady-state rad/s
-        KA_PULSE,         // Short voltage pulses to measure acceleration response
-        FF_VALIDATION     // Plays back kS/kV/kA profile & logs predicted vs. measured motion
+        MANUAL_VOLTAGE, // Hold a constant voltage (good for sanity-checking direction / kS)
+        KS_RAMP, // Slowly ramps voltage from 0 -> MAX_RAMP_VOLTS until motion starts
+        KV_STEPS, // Steps through voltage levels to measure steady-state rad/s
+        KA_PULSE, // Short voltage pulses to measure acceleration response
+        FF_VALIDATION // Plays back kS/kV/kA profile & logs predicted vs. measured motion
     }
 
     // Select which turret config's gear ratio / CPR / inversion to use
