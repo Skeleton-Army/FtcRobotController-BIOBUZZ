@@ -306,7 +306,8 @@ public class Turret extends SubsystemBase {
     }
 
     private double computeStaticComp(double totalRequest) {
-        return (totalRequest > 0) ? config.getTurretKs() : -config.getTurretKs();
+        // No push when nothing is requested, otherwise the turret creeps to the right on its own.
+        return Math.signum(totalRequest) * config.getTurretKs();
         // if (Math.abs(totalRequest) >= config.getTurretMinVoltage()) {
         // }
         // return 0;
