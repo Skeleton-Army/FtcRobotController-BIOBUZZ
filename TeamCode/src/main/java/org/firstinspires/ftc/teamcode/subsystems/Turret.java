@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.pedropathing.utils.Angle;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -16,7 +17,9 @@ import java.util.function.Supplier;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 import org.firstinspires.ftc.teamcode.utils.MathUtilities;
+import org.firstinspires.ftc.teamcode.utils.MovingAverage;
 
+@Config
 public class Turret extends SubsystemBase {
     private boolean disabled = false;
     private double lastWrappedTarget = 0;
@@ -25,6 +28,7 @@ public class Turret extends SubsystemBase {
     private double filteredTargetAccel = 0;
     private double targetVel = 0;
     private double lastTargetAngle = 0;
+    private double lastVelocity = 0;
     private double stallVelocity = 0;
     private long lastTargetUpdateTime = 0;
     private boolean emergencyStop = false;
@@ -32,6 +36,7 @@ public class Turret extends SubsystemBase {
     private double voltage;
     private double lastEncoderPos = 0;
     private long lastEncoderTime = 0;
+    public static double velocityFilterGain = 0.01;
     private boolean hasLastEncoderSample = false;
     private final TimerEx startupTimer;
     private final TimerEx stallTimer;
@@ -40,6 +45,8 @@ public class Turret extends SubsystemBase {
     private final PIDController turretPID;
     private final Supplier<Pose> poseSupplier;
     private final Motor.Encoder encoder;
+    private final MovingAverage velocityFilter;
+    private final MovingAverage targetVelocityFilter;
     private final TurretConfig config;
 
     public Turret(final HardwareMap hardwareMap, TurretConfig turretConfig, final Supplier<Pose> poseSupplier) {
@@ -51,6 +58,10 @@ public class Turret extends SubsystemBase {
         turret.setInverted(config.isInverted());
         turretPID = new PIDController(config.getTurretKp(), config.getTurretKi(), config.getTurretKd());
         turretPID.setTolerance(config.getTurretPositionTolerance(), config.getTurretVelocityTolerance());
+
+        // Turret velocity is negative when turning right
+        velocityFilter = new MovingAverage(config.getMovingAverageWindowSize(), true);
+        targetVelocityFilter = new MovingAverage(config.getMovingAverageWindowSize(), true);
 
         this.poseSupplier = poseSupplier;
         targetPose = Pose.zero();
@@ -179,8 +190,9 @@ public class Turret extends SubsystemBase {
     }
 
     private void updateFilteredKinematics(double rawTargetVel, double rawTargetAccel) {
-        filteredTargetVel =
-                MathUtilities.lowPassFilter(rawTargetVel, filteredTargetVel, config.getTurretDerivativeGain());
+        targetVelocityFilter.update(rawTargetVel);
+        filteredTargetVel = targetVelocityFilter.get();
+
         filteredTargetAccel = MathUtilities.lowPassFilter(
                 rawTargetAccel, filteredTargetAccel, config.getTurretSecondDerivativeGain());
     }
@@ -366,9 +378,11 @@ public class Turret extends SubsystemBase {
 
     /** Current turret angular velocity in radians per second. */
     public double getVelocity() {
-        return encoder.getRate();
+        velocityFilter.update(encoder.getRate());
+        return velocityFilter.get();
     }
 
+    /** Target turret angular velocity in radians per second. */
     public double getTargetVelocity() {
         return filteredTargetVel;
     }

@@ -58,4 +58,6 @@ public interface TurretConfig {
     boolean isTurretInfinite();
 
     boolean isInverted();
+
+    int getMovingAverageWindowSize();
 }

@@ -39,6 +39,7 @@ public class PollenTurretConfig implements TurretConfig {
     public static double STALL_MIN_VELOCITY = 0.05;
     public static double STALL_MIN_POWER = 0.3;
     public static double TRAVEL_TIME_THRESHOLD = 0.5;
+    public static int WINDOW_SIZE = 5;
 
     @Override
     public String getTurretName() {
@@ -183,5 +184,10 @@ public class PollenTurretConfig implements TurretConfig {
     @Override
     public boolean isInverted() {
         return IS_INVERTED;
+    }
+
+    @Override
+    public int getMovingAverageWindowSize() {
+        return WINDOW_SIZE;
     }
 }
