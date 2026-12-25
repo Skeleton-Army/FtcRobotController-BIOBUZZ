@@ -32,9 +32,9 @@ public class PollenTurretConfig implements TurretConfig {
     public static double TURRET_POSITION_TOLERANCE = 0.02;
     public static double TURRET_VELOCITY_TOLERANCE = 0.1;
 
-    public static double TURRET_OFFSET_X = 0;
-
-    public static double TURRET_OFFSET_Y = -4;
+    // Inches from the robot center. X is forward, Y is left.
+    public static double TURRET_OFFSET_X = -4;
+    public static double TURRET_OFFSET_Y = 0;
 
     public static double STALL_MIN_VELOCITY = 0.05;
     public static double STALL_MIN_POWER = 0.3;

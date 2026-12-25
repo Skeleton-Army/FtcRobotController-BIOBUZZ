@@ -29,10 +29,10 @@ public class BasicShooterCalculator implements ShooterCalculator {
     // Turret geometry and hood limits
     // ------------------------------------------------------------------
 
-    /** Turret pivot offset from the robot center, along the robot's forward axis (m). */
+    /** Turret pivot offset from the robot center, along the robot's forward axis (inches). */
     private final double turretOffsetForward;
 
-    /** Turret pivot offset from the robot center, along the robot's left axis (m). */
+    /** Turret pivot offset from the robot center, along the robot's left axis (inches). */
     private final double turretOffsetLeft;
 
     /** Smallest launch pitch (degrees) the hood can physically reach. From the config. */
@@ -52,8 +52,8 @@ public class BasicShooterCalculator implements ShooterCalculator {
         }
         this.flywheelRpmModel = config.getFlywheelConfig().getModel();
         this.hoodAngleModel = config.getHoodConfig().getModel();
-        this.turretOffsetForward = config.getTurretConfig().getTurretOffsetY();
-        this.turretOffsetLeft = config.getTurretConfig().getTurretOffsetX();
+        this.turretOffsetForward = config.getTurretConfig().getTurretOffsetX();
+        this.turretOffsetLeft = config.getTurretConfig().getTurretOffsetY();
         this.minHoodAngleDeg = Math.toDegrees(config.getHoodConfig().getHoodMin());
         this.maxHoodAngleDeg = Math.toDegrees(config.getHoodConfig().getHoodMax());
         this.config = config;
@@ -76,10 +76,10 @@ public class BasicShooterCalculator implements ShooterCalculator {
         // Turret pivot position in field coordinates
         double turretX = robotPose.x()
                 + turretOffsetForward * Math.cos(robotPose.heading())
-                - turretOffsetLeft * Math.cos(robotPose.heading());
+                - turretOffsetLeft * Math.sin(robotPose.heading());
         double turretY = robotPose.y()
                 + turretOffsetForward * Math.sin(robotPose.heading())
-                + turretOffsetLeft * Math.sin(robotPose.heading());
+                + turretOffsetLeft * Math.cos(robotPose.heading());
 
         double dx = goalPose.x() - turretX;
         double dy = goalPose.y() - turretY;
@@ -92,7 +92,8 @@ public class BasicShooterCalculator implements ShooterCalculator {
 
         // Keep physical hood bounds check
         boolean isHoodAngleReachable = isHoodAngleValid(hoodAngleDeg);
-        double turretAngleDeg = Math.toDegrees(calculateTargetAngle(goalPose, new Pose(turretX, turretY)));
+        Pose turretPose = new Pose(turretX, turretY, robotPose.heading());
+        double turretAngleDeg = Math.toDegrees(calculateTargetAngle(goalPose, turretPose));
 
         return new ShooterSolution(targetRpm, turretAngleDeg, hoodAngleDeg, isHoodAngleReachable);
     }
