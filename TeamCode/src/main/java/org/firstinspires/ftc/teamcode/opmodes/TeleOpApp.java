@@ -203,6 +203,7 @@ public class TeleOpApp extends CommandOpMode {
 
     private void driveManual() {
         ManualDrive.driveOrHold(follower, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+
     }
 
     @Override
@@ -223,10 +224,10 @@ public class TeleOpApp extends CommandOpMode {
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenHeld(new InstantCommand(intake::releaseIntake));
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenReleased(new InstantCommand(intake::stopIntake));
 
-        gamepad.getGamepadButton(GamepadKeys.Button.CROSS).whenPressed(new InstantCommand(() -> goToPose(calculateClosestFlower())));
+        //gamepad.getGamepadButton(GamepadKeys.Button.CROSS).whenPressed(new InstantCommand(() -> goToPose(calculateClosestFlower())));
 
         gamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE).whenPressed(new InstantCommand(this::resetPosition));
-        gamepad.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(new InstantCommand(this::goToReset));
+        //gamepad.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(new InstantCommand(this::goToReset));
 
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(new InstantCommand(this::driveManual));
         gamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(new InstantCommand()); //flower intake
@@ -243,6 +244,7 @@ public class TeleOpApp extends CommandOpMode {
 
         follower.update();
 
+        leftTrigger.readValue();
         currentLeftTrigger = leftTrigger.isDown();
 
         // 1. RISING EDGE: Button was just pressed down this loop cycle
