@@ -13,6 +13,8 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
+import com.seattlesolvers.solverslib.command.SelectCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
@@ -41,19 +43,17 @@ public class AutonomousApp extends CommandOpMode {
 
     private final Pose CLOSE_START_POSE = new Pose(72 - HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
     private final Pose FAR_START_POSE = new Pose(72 - HALF_ROBOT_LENGTH, 144 - HALF_ROBOT_WIDTH, Math.toRadians(180));
-    private final Pose GARDEN_START_POSE = new Pose(HALF_ROBOT_WIDTH, 24 + HALF_ROBOT_LENGTH, Math.toRadians(-90));
-
+    private final Pose GARDEN_START_POSE = new Pose(HALF_ROBOT_WIDTH, 24 - HALF_ROBOT_LENGTH, Math.toRadians(-90));
     private final Pose COLLECT_POSE = new Pose(HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
-    private final Pose SCORE_POSE_FAR = new Pose(49, 120, Math.toRadians(-125));
-    private final Pose SCORE_CLOSE_CONTROL_POINT = new Pose(24, 36);
-    private final Pose SCORE_FAR_CONTROL_POINT = new Pose(24, 120); // new Pose(22, 120);
+    private final Pose SCORE_POSE_FAR = new Pose(49, 125, Math.toRadians(-125));
+    private final Pose SCORE_CLOSE_CONTROL_POINT = new Pose(36, 36);
+    private final Pose SCORE_FAR_CONTROL_POINT = new Pose(16, 115);
     private final Pose PARK_POSE_CORNER_SIDE = new Pose(17, 121, 0);
     private final Pose PARK_POSE_FLOWER_SIDE = new Pose(16, 95, Math.toRadians(270));
 
     private final Pose HIVE_UP_SCORE_POSE = new Pose(63.1075, 125, Math.toRadians(180));
 
     private final Pose GARDEN_COLLECT_POSE = new Pose(HALF_ROBOT_WIDTH, HALF_ROBOT_LENGTH, Math.toRadians(-90));
-    private final Pose GARDEN_SCORE_POSE = new Pose(24 + HALF_ROBOT_WIDTH, 24 + HALF_ROBOT_LENGTH, Math.toRadians(-90));
 
     public void afterPromptsInitialize() {
         Parking parking = prompter.getOrDefault("parking", Parking.CORNER_SIDE);
@@ -61,7 +61,6 @@ public class AutonomousApp extends CommandOpMode {
         StartPosition startPosition = prompter.getOrDefault("startPose", StartPosition.CLOSE);
 
         collectPath = getCollectPath();
-        scorePathFar = getScorePathFar();
         parkPathClose = getParkPathShootClose(parking);
         parkPathFar = getParkPathShootFar(parking);
 
@@ -85,13 +84,15 @@ public class AutonomousApp extends CommandOpMode {
         schedule(new SequentialCommandGroup(
                 new InstantCommand(), // Shoot
                 new WaitCommand(2000),
-                new FollowPathCommand(follower, collectPath),
-                new InstantCommand(intake::intake),
-                new WaitCommand(500),
-                new InstantCommand(intake::stop),
-                new FollowPathCommand(follower, scorePathFar),
+                intake.intake(),
+                new ParallelRaceGroup(
+                    new FollowPathCommand(follower, collectPath),
+                    new WaitCommand(3500)
+                ),
+                new SelectCommand(() ->  new FollowPathCommand(follower, getScorePathFar(follower.pose()))),
                 new InstantCommand(), // shoot
                 new WaitCommand(1500),
+                intake.stop(),
                 new FollowPathCommand(follower, parkPathClose),
                 new WaitCommand(1000)));
     }
@@ -107,15 +108,16 @@ public class AutonomousApp extends CommandOpMode {
 
     public void gardenRoutine() {
         schedule(new SequentialCommandGroup(
-                new FollowPathCommand(follower, getGardenCloseScorePath()),
                 new InstantCommand(), // shoot
-                new FollowPathCommand(follower, getGardenScoreToCollectPath()),
-                new InstantCommand(intake::intake),
-                new WaitCommand(500),
-                new InstantCommand(intake::stop),
-                new FollowPathCommand(follower, getGardenToScoreFarPath()),
+                intake.intake(),
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, getGardenCollectPath()),
+                        new WaitCommand(2000)
+                ),
+                new SelectCommand(() -> new FollowPathCommand(follower, getGardenToScoreFarPath(follower.pose()))),
                 new InstantCommand(), // shoot
                 new WaitCommand(1500),
+                intake.stop(),
                 new FollowPathCommand(follower, parkPathClose),
                 new WaitCommand(1000)));
     }
@@ -139,29 +141,25 @@ public class AutonomousApp extends CommandOpMode {
         return line(FAR_START_POSE, HIVE_UP_SCORE_POSE).constant(FAR_START_POSE);
     }
 
-    private Path getGardenToScoreFarPath() {
-        return curve(GARDEN_COLLECT_POSE, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
+    private Path getGardenToScoreFarPath(Pose current) {
+        return curve(current, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
                 .constant(GARDEN_COLLECT_POSE);
     }
 
-    private Path getGardenCloseScorePath() {
-        return line(GARDEN_COLLECT_POSE, GARDEN_SCORE_POSE).constant(GARDEN_SCORE_POSE);
-    }
 
-    private Path getGardenScoreToCollectPath() {
-        return curve(GARDEN_SCORE_POSE, GARDEN_START_POSE, GARDEN_COLLECT_POSE).constant(GARDEN_COLLECT_POSE);
+    private Path getGardenCollectPath() {
+        return line(GARDEN_START_POSE, GARDEN_COLLECT_POSE).constant(GARDEN_COLLECT_POSE);
     }
 
     private Path getCollectPath() {
         return line(CLOSE_START_POSE, COLLECT_POSE).constant(COLLECT_POSE);
     }
 
-    private Path getScorePathFar() {
-        return curve(COLLECT_POSE, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
+    private Path getScorePathFar(Pose current) {
+        return curve(current, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
                 .heading(Interpolator.piecewise()
-                        .until(0.15, Interpolator.constant(COLLECT_POSE))
-                        .until(0.30, Interpolator.linear(COLLECT_POSE, new Pose(0,0,Math.toRadians(-90))))
-                        .until(0.70, Interpolator.constant(new Pose (0,0,Math.toRadians(-90))))
+                        .until(0.25, Interpolator.constant(COLLECT_POSE))
+                        .until(0.70, Interpolator.linear(COLLECT_POSE, new Pose(0,0,Math.toRadians(-90))))
                         .until(1.00, Interpolator.linear(new Pose(0,0,Math.toRadians(-90)), SCORE_POSE_FAR)));
     }
 
@@ -170,7 +168,7 @@ public class AutonomousApp extends CommandOpMode {
             case CORNER_SIDE:
                 return line(SCORE_POSE_FAR, PARK_POSE_CORNER_SIDE).constant(PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
-                return line(SCORE_POSE_FAR, PARK_POSE_FLOWER_SIDE).linear(COLLECT_POSE, PARK_POSE_FLOWER_SIDE);
+                return line(SCORE_POSE_FAR, PARK_POSE_FLOWER_SIDE).constant(PARK_POSE_FLOWER_SIDE);
         }
         return null;
     }

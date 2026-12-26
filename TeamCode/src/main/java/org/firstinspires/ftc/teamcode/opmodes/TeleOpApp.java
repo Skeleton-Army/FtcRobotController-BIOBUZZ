@@ -28,6 +28,10 @@ public class TeleOpApp extends CommandOpMode {
         LynxUtil.clearBulkCache(hardwareMap);
 
         ManualDrive.driveOrHold(follower, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        telemetry.addData("X", follower.pose().x());
+        telemetry.addData("Y", follower.pose().y());
+        telemetry.addData("Heading (deg)", Math.toDegrees(follower.pose().heading()));
+        telemetry.update();
 
         follower.update();
     }
