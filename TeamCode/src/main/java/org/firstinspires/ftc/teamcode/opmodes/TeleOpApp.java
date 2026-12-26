@@ -310,7 +310,15 @@ public class TeleOpApp extends CommandOpMode {
 
         rightTrigger.readValue();
         if (rightTrigger.wasJustPressed()) {
-            schedule(shootCommand);
+            // Not interruptible: an intake command would cancel the shot and close the stopper
+            shootCommand.schedule(false);
+        }
+
+        // The shot ignores the intake buttons and ends with the intake off, so the intake state has to match.
+        // If the left trigger is still held when the shot ends, the intake starts again.
+        if (shootCommand.isScheduled()) {
+            isToggledOn = false;
+            isHoldingIntake = false;
         }
 
         telemetry.addData("Hood/Angle", shooter.getHood().getHoodAngle());
