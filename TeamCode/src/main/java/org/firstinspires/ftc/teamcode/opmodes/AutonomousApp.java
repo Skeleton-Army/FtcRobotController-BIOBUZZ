@@ -61,7 +61,10 @@ public class AutonomousApp extends CommandOpMode {
     private final Pose SCORE_POSE_FAR = new Pose(49, 125, Math.toRadians(-125));
     private final Pose SCORE_CLOSE_CONTROL_POINT = new Pose(36, 36);
     private final Pose SCORE_FAR_CONTROL_POINT = new Pose(16, 115);
-    private final Pose PARK_POSE_CORNER_SIDE = new Pose(17, 121, 0);
+    private final Pose PARK_POSE_CORNER_SIDE = new Pose(10, 115, 0);
+    private final Pose PARK_POSE_CORNER_SIDE_CONTROL = new Pose(25, 110, 0);
+
+    private final Pose FAR_CORNER = new Pose(130, 115, 0);
     private final Pose PARK_POSE_FLOWER_SIDE = new Pose(16, 95, Math.toRadians(270));
 
     private final Pose HIVE_UP_SCORE_POSE = new Pose(63.1075, 125, Math.toRadians(180));
@@ -80,7 +83,7 @@ public class AutonomousApp extends CommandOpMode {
         switch (startPosition) {
             case CLOSE:
                 follower.setPose(CLOSE_START_POSE);
-                shootCloseRoutine();
+                shootCloseRoutine(parking);
                 break;
             case FAR:
                 follower.setPose(FAR_START_POSE);
@@ -88,21 +91,23 @@ public class AutonomousApp extends CommandOpMode {
                 break;
             case GARDEN:
                 follower.setPose(GARDEN_START_POSE);
-                gardenRoutine();
+                gardenRoutine(parking);
                 break;
         }
     }
 
-    public void shootCloseRoutine() {
+    public void shootCloseRoutine(Parking parking) {
         schedule(new SequentialCommandGroup(
-                new ShootCommand(shooter, intake), // Shoot
                 new WaitCommand(2000),
+                new ShootCommand(shooter, intake), // Shoot
+                new ShootCommand(shooter, intake), // Shoot
                 intake.intake(),
                 new ParallelRaceGroup(
                     new FollowPathCommand(follower, collectPath),
                     new WaitCommand(3500)
                 ),
-                new SelectCommand(() ->  new FollowPathCommand(follower, getScorePathFar(follower.pose()))),
+                new SelectCommand(() ->  new FollowPathCommand(follower, getScorePathFar(follower.pose(), parking))),
+                new ShootCommand(shooter, intake), // shoot
                 new ShootCommand(shooter, intake), // shoot
                 new WaitCommand(1500),
                 intake.stop(),
@@ -113,21 +118,26 @@ public class AutonomousApp extends CommandOpMode {
     public void shootFarRoutine() {
         schedule(new SequentialCommandGroup(
                 new FollowPathCommand(follower, getScoreFarToShootFarPath()),
+                new WaitCommand(20000),
+                new ShootCommand(shooter, intake), // shoot
                 new ShootCommand(shooter, intake), // shoot
                 new WaitCommand(1500),
                 new FollowPathCommand(follower, parkPathFar),
                 new WaitCommand(1000)));
     }
 
-    public void gardenRoutine() {
+    public void gardenRoutine(Parking parking) {
         schedule(new SequentialCommandGroup(
+                new WaitCommand(3000),
                 new ShootCommand(shooter, intake), // shoot
                 intake.intake(),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, getGardenCollectPath()),
                         new WaitCommand(2000)
                 ),
-                new SelectCommand(() -> new FollowPathCommand(follower, getGardenToScoreFarPath(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getGardenToScoreFarPath(follower.pose(), parking))),
+                new WaitCommand(750),
+                new ShootCommand(shooter, intake), // shoot
                 new ShootCommand(shooter, intake), // shoot
                 new WaitCommand(1500),
                 intake.stop(),
@@ -154,9 +164,10 @@ public class AutonomousApp extends CommandOpMode {
         return line(FAR_START_POSE, HIVE_UP_SCORE_POSE).constant(FAR_START_POSE);
     }
 
-    private Path getGardenToScoreFarPath(Pose current) {
-        return curve(current, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
-                .constant(GARDEN_COLLECT_POSE);
+    private Path getGardenToScoreFarPath(Pose current, Parking parking) {
+        return curve(current, new Pose(36, 24, 0),
+                new Pose(36, 96, 0), FAR_CORNER)
+                .linear(current, PARK_POSE_CORNER_SIDE);
     }
 
 
@@ -168,18 +179,25 @@ public class AutonomousApp extends CommandOpMode {
         return line(CLOSE_START_POSE, COLLECT_POSE).constant(COLLECT_POSE);
     }
 
-    private Path getScorePathFar(Pose current) {
-        return curve(current, SCORE_CLOSE_CONTROL_POINT, SCORE_FAR_CONTROL_POINT, SCORE_POSE_FAR)
-                .heading(Interpolator.piecewise()
-                        .until(0.25, Interpolator.constant(COLLECT_POSE))
-                        .until(0.70, Interpolator.linear(COLLECT_POSE, new Pose(0,0,Math.toRadians(-90))))
-                        .until(1.00, Interpolator.linear(new Pose(0,0,Math.toRadians(-90)), SCORE_POSE_FAR)));
+    private Path getScorePathFar(Pose current, Parking parking) {
+            return curve(current, new Pose(36, 24, 0),
+                    new Pose(36, 96, 0), PARK_POSE_CORNER_SIDE)
+                    .linear(current, PARK_POSE_CORNER_SIDE);
     }
 
     private Path getParkPathShootClose(Parking parking) {
         switch (parking) {
             case CORNER_SIDE:
-                return line(SCORE_POSE_FAR, PARK_POSE_CORNER_SIDE).constant(PARK_POSE_CORNER_SIDE);
+                return line(FAR_CORNER, PARK_POSE_CORNER_SIDE).constant(PARK_POSE_CORNER_SIDE);
+            case FLOWER_SIDE:
+                return line(FAR_CORNER, PARK_POSE_FLOWER_SIDE).constant(PARK_POSE_CORNER_SIDE);
+        }
+        return null;
+    }
+    private Path getParkPathGarden(Parking parking) {
+        switch (parking) {
+            case CORNER_SIDE:
+                return curve(GARDEN_COLLECT_POSE, new Pose(36, 24, 0), new Pose(36, 96, 0), PARK_POSE_CORNER_SIDE).linear(GARDEN_COLLECT_POSE, PARK_POSE_CORNER_SIDE);
             case FLOWER_SIDE:
                 return line(SCORE_POSE_FAR, PARK_POSE_FLOWER_SIDE).constant(PARK_POSE_FLOWER_SIDE);
         }
