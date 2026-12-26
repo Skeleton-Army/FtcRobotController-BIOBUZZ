@@ -87,6 +87,11 @@ public class TeleOpApp extends CommandOpMode {
         telemetry.addData("turret/Velocity", shooter.getTurret().getVelocity());
         telemetry.addData("turret/TargetVelocity", shooter.getTurret().getTargetVelocity());
         telemetry.addData("turret/PidError", shooter.getTurret().getPidError(AngleUnit.RADIANS));
+        telemetry.addData("---", "-------------");
+        telemetry.addData("turret/ReachedAngle", shooter.getTurret().reachedAngle());
+        telemetry.addData("flywheel/ready", shooter.getFlywheel().isReadyToShoot());
+        telemetry.addData("soultion/possible", shooter.getCurrentSolution().isShotPossible());
+        telemetry.addData("shooter/range", shooter.isInRange());
         follower.update();
         telemetry.update();
     }

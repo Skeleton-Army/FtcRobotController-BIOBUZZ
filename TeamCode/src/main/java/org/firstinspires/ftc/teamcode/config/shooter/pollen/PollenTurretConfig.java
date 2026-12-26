@@ -29,8 +29,8 @@ public class PollenTurretConfig implements TurretConfig {
     public static boolean IS_INVERTED = true;
     public static boolean IS_TURRET_INFINITE = true;
 
-    public static double TURRET_POSITION_TOLERANCE = 0.02;
-    public static double TURRET_VELOCITY_TOLERANCE = 0.1;
+    public static double TURRET_POSITION_TOLERANCE = Math.toRadians(4.0);
+    public static double TURRET_VELOCITY_TOLERANCE = Math.toRadians(10.0);
 
     // Inches from the robot center. X is forward, Y is left.
     public static double TURRET_OFFSET_X = -4;
