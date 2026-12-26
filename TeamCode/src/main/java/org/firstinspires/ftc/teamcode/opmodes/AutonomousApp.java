@@ -9,6 +9,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -22,16 +23,22 @@ import com.skeletonarmy.marrow.BulkCaching;
 import com.skeletonarmy.marrow.LynxUtil;
 import com.skeletonarmy.marrow.prompts.OptionPrompt;
 import com.skeletonarmy.marrow.prompts.Prompter;
+
+import org.firstinspires.ftc.teamcode.calculators.BasicShooterCalculator;
+import org.firstinspires.ftc.teamcode.commands.ShootCommand;
+import org.firstinspires.ftc.teamcode.config.shooter.pollen.PollenShooterConfig;
 import org.firstinspires.ftc.teamcode.enums.Alliance;
 import org.firstinspires.ftc.teamcode.enums.Parking;
 import org.firstinspires.ftc.teamcode.enums.StartPosition;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 @BulkCaching(mode = LynxModule.BulkCachingMode.MANUAL)
 @Autonomous(name = "Autonomous", preselectTeleOp = "TeleOp")
 public class AutonomousApp extends CommandOpMode {
     private final Prompter prompter = new Prompter(this);
+    private Shooter shooter;
     private Intake intake;
     private Alliance alliance;
     private Follower follower;
@@ -40,6 +47,12 @@ public class AutonomousApp extends CommandOpMode {
     private Path scorePathFar;
     private Path parkPathClose;
     private Path parkPathFar;
+
+    // Only used for telemetry
+    private GoBildaPinpointDriver pinpoint;
+    private Path lastPath;
+    private Pose lastPathEnd;
+    private int pathNumber = 0;
 
     private final Pose CLOSE_START_POSE = new Pose(72 - HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
     private final Pose FAR_START_POSE = new Pose(72 - HALF_ROBOT_LENGTH, 144 - HALF_ROBOT_WIDTH, Math.toRadians(180));
@@ -82,7 +95,7 @@ public class AutonomousApp extends CommandOpMode {
 
     public void shootCloseRoutine() {
         schedule(new SequentialCommandGroup(
-                new InstantCommand(), // Shoot
+                new ShootCommand(shooter, intake), // Shoot
                 new WaitCommand(2000),
                 intake.intake(),
                 new ParallelRaceGroup(
@@ -90,7 +103,7 @@ public class AutonomousApp extends CommandOpMode {
                     new WaitCommand(3500)
                 ),
                 new SelectCommand(() ->  new FollowPathCommand(follower, getScorePathFar(follower.pose()))),
-                new InstantCommand(), // shoot
+                new ShootCommand(shooter, intake), // shoot
                 new WaitCommand(1500),
                 intake.stop(),
                 new FollowPathCommand(follower, parkPathClose),
@@ -100,7 +113,7 @@ public class AutonomousApp extends CommandOpMode {
     public void shootFarRoutine() {
         schedule(new SequentialCommandGroup(
                 new FollowPathCommand(follower, getScoreFarToShootFarPath()),
-                new InstantCommand(), // shoot
+                new ShootCommand(shooter, intake), // shoot
                 new WaitCommand(1500),
                 new FollowPathCommand(follower, parkPathFar),
                 new WaitCommand(1000)));
@@ -108,14 +121,14 @@ public class AutonomousApp extends CommandOpMode {
 
     public void gardenRoutine() {
         schedule(new SequentialCommandGroup(
-                new InstantCommand(), // shoot
+                new ShootCommand(shooter, intake), // shoot
                 intake.intake(),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, getGardenCollectPath()),
                         new WaitCommand(2000)
                 ),
                 new SelectCommand(() -> new FollowPathCommand(follower, getGardenToScoreFarPath(follower.pose()))),
-                new InstantCommand(), // shoot
+                new ShootCommand(shooter, intake), // shoot
                 new WaitCommand(1500),
                 intake.stop(),
                 new FollowPathCommand(follower, parkPathClose),
@@ -206,7 +219,10 @@ public class AutonomousApp extends CommandOpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         follower = Constants.create(hardwareMap);
+        pinpoint = hardwareMap.get(
+                GoBildaPinpointDriver.class, Constants.getPinpointConfig().name.get());
         intake = new Intake(hardwareMap);
+        shooter = new Shooter(hardwareMap, () -> follower.pose(), () -> follower.velocity(), new PollenShooterConfig(), new BasicShooterCalculator(new PollenShooterConfig()));
     }
 
     @Override
@@ -225,6 +241,40 @@ public class AutonomousApp extends CommandOpMode {
         telemetry.addData("X", currentPose.x());
         telemetry.addData("Y", currentPose.y());
         telemetry.addData("Heading (deg)", Math.toDegrees(currentPose.heading()));
+        addRobotPoseTelemetry(currentPose);
+        addPathTelemetry();
         telemetry.update();
+    }
+
+    /**
+     * AdvantageScope reads these through FTC Dashboard and shows them as the robot on the field.
+     * Same names, units (inches, radians) and field-centered coordinates as last year's TeleOp.
+     */
+    private void addRobotPoseTelemetry(Pose fieldPose) {
+        telemetry.addData("Robot x", 72 - fieldPose.y());
+        telemetry.addData("Robot y", fieldPose.x() - 72);
+        telemetry.addData("Robot heading", Math.IEEEremainder(fieldPose.heading() + Math.PI / 2, 2 * Math.PI));
+    }
+
+    /** Helps find out why the robot ends the final path in the wrong place. */
+    private void addPathTelemetry() {
+        Pose pose = follower.pose();
+
+        if (follower.following() && follower.currentPath() != lastPath) {
+            lastPath = follower.currentPath();
+            lastPathEnd = lastPath.endPose();
+            pathNumber++;
+        }
+
+        telemetry.addData("Path number", pathNumber);
+        if (lastPathEnd != null) {
+            telemetry.addData("Distance to path end", pose.distance(lastPathEnd));
+            telemetry.addData(
+                    "Heading error to path end (deg)",
+                    Math.toDegrees(Math.IEEEremainder(lastPathEnd.heading() - pose.heading(), 2 * Math.PI)));
+        }
+        telemetry.addData("Pinpoint encoder X", pinpoint.getEncoderX());
+        telemetry.addData("Pinpoint encoder Y", pinpoint.getEncoderY());
+        telemetry.addData("Pinpoint status", pinpoint.getDeviceStatus());
     }
 }

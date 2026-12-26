@@ -16,9 +16,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.gamepad.TriggerReader;
 import com.skeletonarmy.marrow.LynxUtil;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Locale;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.calculators.BasicShooterCalculator;
 import org.firstinspires.ftc.teamcode.calculators.ShooterCalculator;
@@ -28,9 +25,6 @@ import org.firstinspires.ftc.teamcode.config.shooter.pollen.PollenShooterConfig;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
-import org.psilynx.psikit.core.Logger;
-import org.psilynx.psikit.core.rlog.RLOGServer;
-import org.psilynx.psikit.core.rlog.RLOGWriter;
 
 @TeleOp(name = "TeleOp")
 public class TeleOpApp extends CommandOpMode {
@@ -189,7 +183,6 @@ public class TeleOpApp extends CommandOpMode {
         int currentHeading = (int) Math.toDegrees(follower.pose().heading());
         double roundedHeading = Math.round(currentHeading / 90.0) * 90;
 
-
         if (roundedHeading == 0 || roundedHeading == 180) {
             halfRobotWidth = halfRobotWidth;
             halfRobotLength = halfRobotLength;
@@ -225,11 +218,9 @@ public class TeleOpApp extends CommandOpMode {
     @Override
     public void initialize() {
         LynxUtil.setBulkCachingMode(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
-        startLogger();
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         follower = Constants.createPrimary(hardwareMap, PinpointLocalizer.ResetMode.NONE);
-        follower.setPose(startPose);
 
         intake = new Intake(hardwareMap);
         pollenShooterConfig = new PollenShooterConfig();
@@ -351,27 +342,5 @@ public class TeleOpApp extends CommandOpMode {
     @Override
     public void end() {
         shooter.stop();
-    }
-
-    public void startLogger() {
-        Calendar calendar = Calendar.getInstance();
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy", Locale.US);
-        SimpleDateFormat timeFormat = new SimpleDateFormat("HH-mm-ss", Locale.US);
-        String date = dateFormat.format(calendar.getTime());
-        String time = timeFormat.format(calendar.getTime());
-
-        String className = getClass().getSimpleName();
-
-        // You must create the "logs" folder using ADB if it doesn't already exist
-        String folderName = "/sdcard/FIRST/logs/";
-        String logFileName = className + "_" + date + "_" + time;
-
-        Logger.addDataReceiver(new RLOGWriter(folderName, logFileName));
-
-        RLOGServer server = new RLOGServer();
-        server.start(); // This ensures the ServerThread and broadcastQueue are created
-        Logger.addDataReceiver(server);
-
-        Logger.start();
     }
 }
