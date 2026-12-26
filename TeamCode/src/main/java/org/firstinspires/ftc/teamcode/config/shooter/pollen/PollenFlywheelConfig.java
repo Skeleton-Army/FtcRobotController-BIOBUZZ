@@ -14,9 +14,9 @@ public class PollenFlywheelConfig implements FlywheelConfig {
     public static double FLYWHEEL_KP = 0.018;
     public static double FLYWHEEL_KI = 0;
     public static double FLYWHEEL_KD = 0.002;
-    public static double FLYWHEEL_KS = 1;
-    public static double FLYWHEEL_KV = 0.0044867;
-    public static double FLYWHEEL_KA = 0.008;
+    public static double FLYWHEEL_KS = 0.8;
+    public static double FLYWHEEL_KV = 0.00464;
+    public static double FLYWHEEL_KA = 0.007;
 
     public static double STALL_TIMEOUT = 3;
     public static double RPM_REACHED_THRESHOLD = 50;
