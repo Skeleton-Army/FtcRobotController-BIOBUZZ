@@ -25,7 +25,6 @@ public class ShootCommand extends SequentialCommandGroup {
         super(
                 new WaitUntilCommand(shooter::isReadyToShoot).withTimeout(READY_TIMEOUT_MS),
                 intake.feed(),
-                intake.intake(),
                 new WaitCommand(FEED_TIME_MS),
                 intake.stop());
         this.intake = intake;
