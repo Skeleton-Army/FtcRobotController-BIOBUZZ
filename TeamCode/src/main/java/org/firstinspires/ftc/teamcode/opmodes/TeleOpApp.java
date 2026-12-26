@@ -18,6 +18,7 @@ import java.util.Locale;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.calculators.BasicShooterCalculator;
 import org.firstinspires.ftc.teamcode.calculators.ShooterCalculator;
+import org.firstinspires.ftc.teamcode.commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.config.shooter.interfaces.ShooterConfig;
 import org.firstinspires.ftc.teamcode.config.shooter.pollen.PollenShooterConfig;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -61,6 +62,8 @@ public class TeleOpApp extends CommandOpMode {
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenActive(intake.feed())
                 .whenInactive(intake.stop());
+
+        gamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(new ShootCommand(shooter, intake));
     }
 
     @Override
