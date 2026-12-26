@@ -11,7 +11,8 @@ public class PollenFlywheelConfig implements FlywheelConfig {
     public static MotorEx.GoBILDA FLYWHEEL_MOTOR = MotorEx.GoBILDA.BARE;
     public static boolean FLYWHEEL_INVERTED = false;
     public static double FLYWHEEL_GEAR_RATIO = 1.0;
-    public static double FLYWHEEL_KP = 0.018;
+    public static double FLYWHEEL_KP = 0.03;
+    public static double FLYWHEEL_KP_DOWN = 0.14;
     public static double FLYWHEEL_KI = 0;
     public static double FLYWHEEL_KD = 0.002;
     public static double FLYWHEEL_KS = 0.8;
@@ -53,6 +54,11 @@ public class PollenFlywheelConfig implements FlywheelConfig {
     @Override
     public double getFlywheelKp() {
         return FLYWHEEL_KP;
+    }
+
+    @Override
+    public double getFlywheelKpDown() {
+        return FLYWHEEL_KP_DOWN;
     }
 
     @Override

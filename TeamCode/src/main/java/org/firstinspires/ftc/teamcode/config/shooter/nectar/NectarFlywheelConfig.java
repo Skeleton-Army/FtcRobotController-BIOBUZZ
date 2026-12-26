@@ -14,6 +14,7 @@ public class NectarFlywheelConfig implements FlywheelConfig {
     public static boolean FLYWHEEL_INVERTED = false;
     public static double FLYWHEEL_GEAR_RATIO = 0;
     public static double FLYWHEEL_KP = 0;
+    public static double FLYWHEEL_KP_DOWN = 0;
     public static double FLYWHEEL_KI = 0;
     public static double FLYWHEEL_KD = 0;
     public static double FLYWHEEL_KS = 0;
@@ -53,6 +54,11 @@ public class NectarFlywheelConfig implements FlywheelConfig {
     @Override
     public double getFlywheelKp() {
         return FLYWHEEL_KP;
+    }
+
+    @Override
+    public double getFlywheelKpDown() {
+        return FLYWHEEL_KP_DOWN;
     }
 
     @Override

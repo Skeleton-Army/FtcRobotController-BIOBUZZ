@@ -185,7 +185,9 @@ public class Flywheel extends SubsystemBase {
         double tpsPerRPM = flywheel.getCPR() / SECONDS_PER_MINUTE;
         double processVariable = getRPM() * tpsPerRPM;
 
-        flywheelPID.setPID(config.getFlywheelKp(), config.getFlywheelKi(), config.getFlywheelKd());
+        // Use a separate P gain when the flywheel has to slow down
+        double kP = speed >= processVariable ? config.getFlywheelKp() : config.getFlywheelKpDown();
+        flywheelPID.setPID(kP, config.getFlywheelKi(), config.getFlywheelKd());
 
         // 3. Calculate Acceleration for Feedforward
         double targetAcceleration = (speed - lastSpeedFlywheel) / dt;
