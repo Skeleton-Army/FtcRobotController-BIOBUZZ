@@ -12,7 +12,11 @@ public interface FlywheelConfig {
 
     double getFlywheelGearRatio();
 
+    /** P gain used when the target speed is higher than the current speed. */
     double getFlywheelKp();
+
+    /** P gain used when the target speed is lower than the current speed. */
+    double getFlywheelKpDown();
 
     double getFlywheelKi();
 

@@ -10,8 +10,8 @@ public class PollenShooterConfig implements ShooterConfig {
     private final TurretConfig turretConfig;
     private final FlywheelConfig flywheelConfig;
 
-    public static double MIN_DISTANCE = 0.35; // meters
-    public static double MAX_DISTANCE = 2.2;
+    public static double MIN_DISTANCE = 13.78; // inches (0.35m)
+    public static double MAX_DISTANCE = 86.61; // inches (2.2m)
 
     public PollenShooterConfig() {
         this.hoodConfig = new PollenHoodConfig();
