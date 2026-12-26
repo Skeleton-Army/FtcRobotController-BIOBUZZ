@@ -132,7 +132,6 @@ public class TeleOpApp extends CommandOpMode {
         if (currentY > 139 - halfRobotLength) {
             //follower.setPose(new Pose(currentX, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
             wallFar = true;
-
         }
 
         if (wallLeft) {
@@ -140,7 +139,6 @@ public class TeleOpApp extends CommandOpMode {
                 follower.setPose(new Pose(0 + halfRobotWidth, 0 + halfRobotLength, Math.toRadians(roundedHeading)));
                 return;
             }
-
             if (wallFar) {
                 follower.setPose(new Pose(0 + halfRobotWidth, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
             }
