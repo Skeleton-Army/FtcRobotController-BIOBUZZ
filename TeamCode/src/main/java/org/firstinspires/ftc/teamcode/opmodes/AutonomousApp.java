@@ -56,8 +56,8 @@ public class AutonomousApp extends CommandOpMode {
     private Pose lastPathEnd;
     private int pathNumber = 0;
 
-    private final Pose CLOSE_START_POSE = new Pose(72 - HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
-    private final Pose FAR_START_POSE = new Pose(72 - HALF_ROBOT_LENGTH, 144 - HALF_ROBOT_WIDTH, Math.toRadians(180));
+    private final Pose CLOSE_START_POSE = new Pose(48 - HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
+    private final Pose FAR_START_POSE = new Pose(24 - HALF_ROBOT_LENGTH, 144 - HALF_ROBOT_WIDTH, Math.toRadians(270));
     private final Pose GARDEN_START_POSE = new Pose(HALF_ROBOT_WIDTH, 24 - HALF_ROBOT_LENGTH, Math.toRadians(-90));
     private final Pose COLLECT_POSE = new Pose(HALF_ROBOT_LENGTH, HALF_ROBOT_WIDTH, Math.toRadians(180));
     private final Pose SCORE_POSE_FAR = new Pose(49, 125, Math.toRadians(-125));
@@ -90,7 +90,7 @@ public class AutonomousApp extends CommandOpMode {
                 break;
             case FAR:
                 follower.setPose(FAR_START_POSE);
-                shootFarRoutine();
+                shootFarRoutine(parking);
                 break;
             case GARDEN:
                 follower.setPose(GARDEN_START_POSE);
@@ -155,17 +155,24 @@ public class AutonomousApp extends CommandOpMode {
                 new WaitCommand(1000)));
     }
 
-    public void shootFarRoutine() {
+    public void shootFarRoutine(Parking parking) {
         schedule(new SequentialCommandGroup(
-                new FollowPathCommand(follower, getScoreFarToShootFarPath()),
-                new WaitCommand(20000),
-                new ShootCommand(shooter, intake), // shoot
-                new ShootCommand(shooter, intake), // shoot
-                new WaitCommand(1500),
-                new FollowPathCommand(follower, parkPathFar),
-                new WaitCommand(1000)));
+                        new InstantCommand(),
+                        new WaitCommand(10000),
+                        new ShootCommand(shooter, intake),
+                        new ShootCommand(shooter, intake),
+                        new SelectCommand(() -> new FollowPathCommand(follower, getFarParkPath(follower.pose(), parking)) {
+                        })
+                )
+        );
     }
+    private Path getFarParkPath(Pose current, Parking parking) {
+        Pose target = parking == Parking.CORNER_SIDE
+                ? PARK_POSE_CORNER_SIDE
+                : PARK_POSE_FLOWER_SIDE;
 
+        return line(current, target).linear(current, target);
+    }
     public void gardenRoutine(Parking parking) {
         schedule(new SequentialCommandGroup(
                 new WaitCommand(3000),
