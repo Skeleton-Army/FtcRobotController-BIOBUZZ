@@ -236,7 +236,7 @@ public class TeleOpApp extends CommandOpMode {
         leftTrigger = new TriggerReader(gamepad, GamepadKeys.Trigger.LEFT_TRIGGER);
         rightTrigger = new TriggerReader(gamepad, GamepadKeys.Trigger.RIGHT_TRIGGER);
 
-        gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenHeld(intake.ejectIntake());
+        gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenHeld(intake.eject());
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenReleased(intake.stop());
 
         //gamepad.getGamepadButton(GamepadKeys.Button.CROSS).whenPressed(new InstantCommand(() -> goToPose(calculateClosestFlower())));
