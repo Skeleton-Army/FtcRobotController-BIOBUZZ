@@ -94,12 +94,9 @@ public class TeleOpApp extends CommandOpMode {
         follower.follow(path);
     }
 
-    private void resetPosition() {
-        double currentX = follower.pose().x();
-        double currentY = follower.pose().y();
+    private void resetPositionLeftClose() {
         double currentHeading = Math.toDegrees(follower.pose().heading());
         double roundedHeading = Math.round(currentHeading / 90) * 90;
-
 
         if (roundedHeading == 0 || roundedHeading == 180) {
             halfRobotWidth = halfRobotWidth;
@@ -111,70 +108,25 @@ public class TeleOpApp extends CommandOpMode {
             halfRobotLength = temp;
         }
 
-        boolean wallLeft = false;
-        boolean wallClose = false;
-        boolean wallFar = false;
-        boolean wallRight = false;
+        follower.setPose(new Pose(0 + halfRobotWidth, 0 + halfRobotLength, Math.toRadians(roundedHeading)));
+        //left far follower.setPose(new Pose(0 + halfRobotWidth, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
+    }
 
-        // WALLS:
-        if (currentX < 5 + halfRobotWidth) {
-            wallLeft = true;
+    private void resetPositionLeftFar() {
+        double currentHeading = Math.toDegrees(follower.pose().heading());
+        double roundedHeading = Math.round(currentHeading / 90) * 90;
+
+        if (roundedHeading == 0 || roundedHeading == 180) {
+            halfRobotWidth = halfRobotWidth;
+            halfRobotLength = halfRobotLength;
         }
-        if (currentY < 5 + halfRobotLength) {
-            //follower.setPose(new Pose(currentX,0 + halfRobotLength,Math.toRadians(roundedHeading)));
-            wallClose = true;
-
-        }
-        if (currentX > 139 - halfRobotWidth) {
-            wallRight = true;
-
-        }
-        if (currentY > 139 - halfRobotLength) {
-            //follower.setPose(new Pose(currentX, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
-            wallFar = true;
-
+        else {
+            double temp = halfRobotWidth;
+            halfRobotWidth = halfRobotLength;
+            halfRobotLength = temp;
         }
 
-        if (wallLeft) {
-            if (wallClose) {
-                follower.setPose(new Pose(0 + halfRobotWidth, 0 + halfRobotLength, Math.toRadians(roundedHeading)));
-                return;
-            }
-
-            if (wallFar) {
-                follower.setPose(new Pose(0 + halfRobotWidth, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
-            }
-            else {
-                follower.setPose(new Pose(0 + halfRobotWidth, currentY, Math.toRadians(roundedHeading)));
-            }
-
-            return;
-        }
-
-        if (wallRight) {
-            if (wallClose) {
-                follower.setPose(new Pose(144 - halfRobotWidth, 0 + halfRobotLength, Math.toRadians(roundedHeading)));
-                return;
-            }
-
-            if (wallFar) {
-                follower.setPose(new Pose(144 - halfRobotWidth, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
-            }
-            else {
-                follower.setPose(new Pose(144 - halfRobotWidth, currentY, Math.toRadians(roundedHeading)));
-            }
-
-            return;
-        }
-        if (wallFar) {
-            follower.setPose(new Pose(currentX, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
-            return;
-        }
-        if (wallClose) {
-            follower.setPose(new Pose(currentX, 0 + halfRobotLength, Math.toRadians(roundedHeading)));
-            return;
-        }
-
+        follower.setPose(new Pose(0 + halfRobotWidth, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
     }
 
     private void goToReset() {
@@ -243,8 +195,8 @@ public class TeleOpApp extends CommandOpMode {
 
         //gamepad.getGamepadButton(GamepadKeys.Button.CROSS).whenPressed(new InstantCommand(() -> goToPose(calculateClosestFlower())));
 
-        gamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE).whenPressed(new InstantCommand(this::resetPosition));
-        //gamepad.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(new InstantCommand(this::goToReset));
+        gamepad.getGamepadButton(GamepadKeys.Button.TRIANGLE).whenPressed(new InstantCommand(this::resetPositionLeftFar));
+        gamepad.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(new InstantCommand(this::resetPositionLeftClose));
 
         gamepad.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(new InstantCommand(this::driveManual));
         gamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(new InstantCommand()); //flower intake
