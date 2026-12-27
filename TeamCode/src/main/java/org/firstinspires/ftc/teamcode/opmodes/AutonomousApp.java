@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
 import static com.pedropathing.api.Paths.*;
+import static com.pedropathing.paths.interpolator.Interpolator.constant;
 import static org.firstinspires.ftc.teamcode.consts.RobotConstants.*;
 
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -8,10 +9,10 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
@@ -21,6 +22,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.skeletonarmy.marrow.BulkCaching;
 import com.skeletonarmy.marrow.LynxUtil;
+import com.skeletonarmy.marrow.prompts.BooleanPrompt;
 import com.skeletonarmy.marrow.prompts.OptionPrompt;
 import com.skeletonarmy.marrow.prompts.Prompter;
 
@@ -65,7 +67,7 @@ public class AutonomousApp extends CommandOpMode {
     private final Pose PARK_POSE_CORNER_SIDE_CONTROL = new Pose(25, 110, 0);
 
     private final Pose FAR_CORNER = new Pose(130, 115, 0);
-    private final Pose PARK_POSE_FLOWER_SIDE = new Pose(16, 95, Math.toRadians(0));
+    private final Pose PARK_POSE_FLOWER_SIDE = new Pose(10, 95, Math.toRadians(0));
 
     private final Pose HIVE_UP_SCORE_POSE = new Pose(63.1075, 125, Math.toRadians(180));
 
@@ -75,6 +77,7 @@ public class AutonomousApp extends CommandOpMode {
         Parking parking = prompter.getOrDefault("parking", Parking.CORNER_SIDE);
         alliance = prompter.getOrDefault("alliance", Alliance.RED);
         StartPosition startPosition = prompter.getOrDefault("startPose", StartPosition.CLOSE);
+        boolean shootAtParking = prompter.getOrDefault("endShoot", true);
 
         collectPath = getCollectPath();
         parkPathClose = getParkPathShootClose(parking);
@@ -83,7 +86,7 @@ public class AutonomousApp extends CommandOpMode {
         switch (startPosition) {
             case CLOSE:
                 follower.setPose(CLOSE_START_POSE);
-                shootCloseRoutine(parking);
+                shootCloseRoutine(parking, shootAtParking);
                 break;
             case FAR:
                 follower.setPose(FAR_START_POSE);
@@ -93,24 +96,48 @@ public class AutonomousApp extends CommandOpMode {
                 follower.setPose(GARDEN_START_POSE);
                 gardenRoutine(parking);
                 break;
-            case FAR_PARKING:
-                follower.setPose(PARK_POSE_CORNER_SIDE);
-                parkingRoutine();
-            case CLOSE_PARKING:
-                follower.setPose(PARK_POSE_FLOWER_SIDE);
-                parkingRoutine();
+            case PARKING:
+                follower.setPose(new Pose(140-HALF_ROBOT_LENGTH, 144-HALF_ROBOT_WIDTH, -90));
+                parkingRoutine(parking);
+                break;
+            case STEPS_PARKING:
+                follower.setPose(new Pose(140-HALF_ROBOT_LENGTH, 144-HALF_ROBOT_WIDTH, -90));
+                parkingStepsRoutine();
+                break;
         }
     }
 
-    public void parkingRoutine() {
+    public void parkingStepsRoutine() {
         schedule(new SequentialCommandGroup(
-                new SelectCommand(() -> new FollowPathCommand(follower, getFwPath(follower.pose()))),
-                new WaitCommand(1000),
-                new SelectCommand(() -> new FollowPathCommand(follower, getBwPath(follower.pose())))
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose()))),
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwStep(follower.pose())))
         ));
     }
 
-    public void shootCloseRoutine(Parking parking) {
+    public void parkingRoutine(Parking parking) {
+        schedule(new SequentialCommandGroup(
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwPath(follower.pose(), parking)))
+        ));
+    }
+
+    public void shootCloseRoutine(Parking parking, boolean shootAtParking) {
         schedule(new SequentialCommandGroup(
                 new WaitCommand(2000),
                 new ShootCommand(shooter, intake), // Shoot
@@ -120,13 +147,11 @@ public class AutonomousApp extends CommandOpMode {
                     new FollowPathCommand(follower, collectPath),
                     new WaitCommand(3500)
                 ),
-                new SelectCommand(() ->  new FollowPathCommand(follower, getScorePathFar(follower.pose(), parking))),
-                new WaitCommand(750),
-                new ShootCommand(shooter, intake), // shoot
-                new ShootCommand(shooter, intake), // shoot
+                new SelectCommand(() -> GardenToParkingSteps(follower.pose(), parking)),
+                shootIfParking(parking, shooter, intake, shootAtParking),
+                shootIfParking(parking, shooter, intake, shootAtParking),
                 new WaitCommand(1500),
                 intake.stop(),
-                new FollowPathCommand(follower, parkPathClose),
                 new WaitCommand(1000)));
     }
 
@@ -175,13 +200,46 @@ public class AutonomousApp extends CommandOpMode {
         return new Pose(newX, newY, newHeading);
     }
 
-
-    private Path getFwPath(Pose p) {
-        return line(p, new Pose(p.x() + 10, p.y(), 0)).constant(p);
+    private Command shootIfParking(Parking parking, Shooter s, Intake i, boolean shoot){
+        if (parking == Parking.CORNER_SIDE && shoot) {
+            return new ShootCommand(s, i);
+        } else {
+            return new InstantCommand();
+        }
     }
 
-    private Path getBwPath(Pose p) {
-        return line(p, new Pose(p.x() +-10, p.y(), 0)).constant(p);
+    private Path getFwStep(Pose p){
+        return line(p, new Pose(p.x() - 1.2, p.y() - 3, 0)).constant(p);
+    }
+
+    private Path getFwPath(Pose p, Parking parking) {
+        if (parking == Parking.CORNER_SIDE) {
+            return line(p, new Pose(p.x() - 11, p.y() - 15, 0)).constant(p);
+        }
+        else {
+            return line(p, new Pose(p.x() - 22.5, p.y() - 32, 0)).constant(p);
+        }
+    }
+
+    private SequentialCommandGroup GardenToParkingSteps(Pose p, Parking parking){
+        Pose step1 = new Pose(24, 24, 0);
+        Pose step2 = new Pose(24, 48, 0);
+        Pose step3 = new Pose(24, 72, 0);
+        Pose step4 = new Pose(24, 96, 0);
+        Pose step5;
+        if (parking == Parking.CORNER_SIDE) {
+            step5 = new Pose(10, 120, Math.toRadians(-90));
+        } else {
+            step5 = new Pose(10, 96, 0);
+        }
+
+        return new SequentialCommandGroup(
+                new FollowPathCommand(follower, line(p, step1).constant(p)),
+                new FollowPathCommand(follower, line(step1, step2).constant(step5)),
+                new FollowPathCommand(follower, line(step2, step3).constant(step5)),
+                new FollowPathCommand(follower, line(step3, step4).constant(step5)),
+                new FollowPathCommand(follower, line(step4, step5).constant(step5))
+        );
     }
 
     private Path getScoreFarToShootFarPath() {
@@ -204,8 +262,8 @@ public class AutonomousApp extends CommandOpMode {
     }
 
     private Path getScorePathFar(Pose current, Parking parking) {
-            return curve(current, new Pose(36, 24, 0),
-                    new Pose(36, 96, 0), FAR_CORNER)
+            return curve(current, new Pose(24, 24, 0),
+                    new Pose(24, 96, 0), FAR_CORNER)
                     .linear(current, PARK_POSE_CORNER_SIDE);
     }
 
@@ -255,6 +313,7 @@ public class AutonomousApp extends CommandOpMode {
         prompter.prompt("alliance", new OptionPrompt<>("SELECT ALLIANCE", Alliance.class))
                 .prompt("startPose", new OptionPrompt<>("SELECT START POSE", StartPosition.class))
                 .prompt("parking", new OptionPrompt<>("SELECT PARKING LOCATION", Parking.class))
+                .prompt("endShoot", new BooleanPrompt("Shoot in parking?", true))
                 .onComplete(this::afterPromptsInitialize)
                 .showSummary();
 

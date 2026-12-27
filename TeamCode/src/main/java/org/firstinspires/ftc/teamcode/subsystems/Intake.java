@@ -52,7 +52,9 @@ public class Intake extends SubsystemBase {
 
     public Command ejectIntake() {
         return new ParallelCommandGroup(
-                new InstantCommand(feeder::reverse, feeder), new InstantCommand(stopper::block, stopper));
+                new InstantCommand(feeder::reverse, feeder),
+                new InstantCommand(stopper::release, stopper),
+                new InstantCommand(transfer::reverse));
     }
 
     public Command stop() {

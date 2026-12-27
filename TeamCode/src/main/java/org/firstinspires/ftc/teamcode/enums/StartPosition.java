@@ -4,6 +4,6 @@ public enum StartPosition {
     GARDEN,
     CLOSE,
     FAR,
-    FAR_PARKING,
-    CLOSE_PARKING
+    PARKING,
+    STEPS_PARKING
 }
