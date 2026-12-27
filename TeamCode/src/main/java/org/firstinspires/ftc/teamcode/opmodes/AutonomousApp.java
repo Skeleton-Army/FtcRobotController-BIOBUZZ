@@ -65,7 +65,7 @@ public class AutonomousApp extends CommandOpMode {
     private final Pose PARK_POSE_CORNER_SIDE_CONTROL = new Pose(25, 110, 0);
 
     private final Pose FAR_CORNER = new Pose(130, 115, 0);
-    private final Pose PARK_POSE_FLOWER_SIDE = new Pose(16, 95, Math.toRadians(270));
+    private final Pose PARK_POSE_FLOWER_SIDE = new Pose(16, 95, Math.toRadians(0));
 
     private final Pose HIVE_UP_SCORE_POSE = new Pose(63.1075, 125, Math.toRadians(180));
 
@@ -93,7 +93,21 @@ public class AutonomousApp extends CommandOpMode {
                 follower.setPose(GARDEN_START_POSE);
                 gardenRoutine(parking);
                 break;
+            case FAR_PARKING:
+                follower.setPose(PARK_POSE_CORNER_SIDE);
+                parkingRoutine();
+            case CLOSE_PARKING:
+                follower.setPose(PARK_POSE_FLOWER_SIDE);
+                parkingRoutine();
         }
+    }
+
+    public void parkingRoutine() {
+        schedule(new SequentialCommandGroup(
+                new SelectCommand(() -> new FollowPathCommand(follower, getFwPath(follower.pose()))),
+                new WaitCommand(1000),
+                new SelectCommand(() -> new FollowPathCommand(follower, getBwPath(follower.pose())))
+        ));
     }
 
     public void shootCloseRoutine(Parking parking) {
@@ -107,6 +121,7 @@ public class AutonomousApp extends CommandOpMode {
                     new WaitCommand(3500)
                 ),
                 new SelectCommand(() ->  new FollowPathCommand(follower, getScorePathFar(follower.pose(), parking))),
+                new WaitCommand(750),
                 new ShootCommand(shooter, intake), // shoot
                 new ShootCommand(shooter, intake), // shoot
                 new WaitCommand(1500),
@@ -160,6 +175,15 @@ public class AutonomousApp extends CommandOpMode {
         return new Pose(newX, newY, newHeading);
     }
 
+
+    private Path getFwPath(Pose p) {
+        return line(p, new Pose(p.x() + 10, p.y(), 0)).constant(p);
+    }
+
+    private Path getBwPath(Pose p) {
+        return line(p, new Pose(p.x() +-10, p.y(), 0)).constant(p);
+    }
+
     private Path getScoreFarToShootFarPath() {
         return line(FAR_START_POSE, HIVE_UP_SCORE_POSE).constant(FAR_START_POSE);
     }
@@ -181,7 +205,7 @@ public class AutonomousApp extends CommandOpMode {
 
     private Path getScorePathFar(Pose current, Parking parking) {
             return curve(current, new Pose(36, 24, 0),
-                    new Pose(36, 96, 0), PARK_POSE_CORNER_SIDE)
+                    new Pose(36, 96, 0), FAR_CORNER)
                     .linear(current, PARK_POSE_CORNER_SIDE);
     }
 
