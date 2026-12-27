@@ -109,7 +109,6 @@ public class TeleOpApp extends CommandOpMode {
         }
 
         follower.setPose(new Pose(0 + halfRobotWidth, 0 + halfRobotLength, Math.toRadians(roundedHeading)));
-        //left far follower.setPose(new Pose(0 + halfRobotWidth, 144 - halfRobotLength, Math.toRadians(roundedHeading)));
     }
 
     private void resetPositionLeftFar() {
