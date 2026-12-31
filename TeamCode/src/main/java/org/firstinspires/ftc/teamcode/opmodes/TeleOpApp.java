@@ -19,7 +19,7 @@ public class TeleOpApp extends CommandOpMode {
     public void initialize() {
         LynxUtil.setBulkCachingMode(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        follower = Constants.createPrimary(hardwareMap, PinpointLocalizer.ResetMode.NONE);
+        follower = Constants.create(hardwareMap, PinpointLocalizer.ResetMode.NONE);
     }
 
     @Override
