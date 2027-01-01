@@ -6,7 +6,33 @@ import org.firstinspires.ftc.teamcode.config.shooter.interfaces.TurretConfig;
 
 @Config
 public class NectarTurretConfig implements TurretConfig {
-    private static String NAME = "nectarTurret";
+    public static String NAME = "nectarTurret";
+    public static Motor.GoBILDA TURRET_MOTOR = Motor.GoBILDA.RPM_1150;
+    public static double GEAR_RATIO = 0;
+    public static double TURRET_KP = 0;
+    public static double TURRET_KI = 0;
+    public static double TURRET_KD = 0;
+    public static double TURRET_KV = 0;
+    public static double TURRET_KA = 0;
+    public static double TURRET_KS = 0;
+    public static double TURRET_DERIVATIVE_GAIN = 0;
+    public static double TURRET_SECOND_DERIVATIVE_GAIN = 0;
+    public static double TURRET_IZONE = 0;
+    public static double TURRET_MIN_VOLTAGE = 0;
+    public static double MIN_UPDATE_DT = 0;
+    public static double STARTUP_SETTLE_TIME = 0;
+    public static double MAX_TARGET_VEL = 0;
+    public static double MAX_TARGET_ACCEL = 0;
+    public static double TURRET_MIN = 0;
+    public static double TURRET_MAX = 0;
+    public static boolean TURRET_WRAP = false;
+    public static double TURRET_POSITION_TOLERANCE = 0;
+    public static double TURRET_VELOCITY_TOLERANCE = 0;
+    public static double TURRET_OFFSET_X = 0;
+    public static double TURRET_OFFSET_Y = 0;
+    public static double STALL_MIN_VELOCITY = 0;
+    public static double STALL_MIN_POWER = 0;
+    public static double TRAVEL_TIME_THRESHOLD = 0;
 
     @Override
     public String getTurretName() {
@@ -16,131 +42,131 @@ public class NectarTurretConfig implements TurretConfig {
     @Override
     @Deprecated
     public Motor.GoBILDA getTurretMotor() {
-        return Motor.GoBILDA.RPM_1150;
+        return TURRET_MOTOR;
     }
 
     @Override
     public double getGearRatio() {
-        return 0;
+        return GEAR_RATIO;
     }
 
     @Override
     public double getTurretKp() {
-        return 0;
+        return TURRET_KP;
     }
 
     @Override
     public double getTurretKi() {
-        return 0;
+        return TURRET_KI;
     }
 
     @Override
     public double getTurretKd() {
-        return 0;
+        return TURRET_KD;
     }
 
     @Override
     public double getTurretKv() {
-        return 0;
+        return TURRET_KV;
     }
 
     @Override
     public double getTurretKa() {
-        return 0;
+        return TURRET_KA;
     }
 
     @Override
     public double getTurretKs() {
-        return 0;
+        return TURRET_KS;
     }
 
     @Override
     public double getTurretDerivativeGain() {
-        return 0;
+        return TURRET_DERIVATIVE_GAIN;
     }
 
     @Override
     public double getTurretSecondDerivativeGain() {
-        return 0;
+        return TURRET_SECOND_DERIVATIVE_GAIN;
     }
 
     @Override
     public double getTurretIzone() {
-        return 0;
+        return TURRET_IZONE;
     }
 
     @Override
     public double getTurretMinVoltage() {
-        return 0;
+        return TURRET_MIN_VOLTAGE;
     }
 
     @Override
     public double getMinUpdateDt() {
-        return 0;
+        return MIN_UPDATE_DT;
     }
 
     @Override
     public double getStartupSettleTime() {
-        return 0;
+        return STARTUP_SETTLE_TIME;
     }
 
     @Override
     public double getMaxTargetVel() {
-        return 0;
+        return MAX_TARGET_VEL;
     }
 
     @Override
     public double getMaxTargetAccel() {
-        return 0;
+        return MAX_TARGET_ACCEL;
     }
 
     @Override
     public double getTurretMin() {
-        return 0;
+        return TURRET_MIN;
     }
 
     @Override
     public double getTurretMax() {
-        return 0;
+        return TURRET_MAX;
     }
 
     @Override
     public boolean isTurretWrap() {
-        return false;
+        return TURRET_WRAP;
     }
 
     @Override
     public double getTurretPositionTolerance() {
-        return 0;
+        return TURRET_POSITION_TOLERANCE;
     }
 
     @Override
     public double getTurretVelocityTolerance() {
-        return 0;
+        return TURRET_VELOCITY_TOLERANCE;
     }
 
     @Override
     public double getTurretOffsetX() {
-        return 0;
+        return TURRET_OFFSET_X;
     }
 
     @Override
     public double getTurretOffsetY() {
-        return 0;
+        return TURRET_OFFSET_Y;
     }
 
     @Override
     public double getStallMinVelocity() {
-        return 0;
+        return STALL_MIN_VELOCITY;
     }
 
     @Override
     public double getStallMinPower() {
-        return 0;
+        return STALL_MIN_POWER;
     }
 
     @Override
     public double getTravelTimeThreshold() {
-        return 0;
+        return TRAVEL_TIME_THRESHOLD;
     }
 }

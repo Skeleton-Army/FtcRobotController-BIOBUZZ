@@ -20,6 +20,10 @@ public class Hood extends SubsystemBase {
         return hood.getRawPosition();
     }
 
+    /**
+     * Calculates the current physical angle of the hood based on the servo's position.
+     * @return physical angle in radians
+     */
     public double getHoodAngle() {
         double pos = getRawHoodPosition();
         double normalizedPos =
@@ -36,9 +40,17 @@ public class Hood extends SubsystemBase {
         return Math.toDegrees(getHoodAngle());
     }
 
+    /**
+     * Sets the hood angle by interpolating the target radians between the
+     * physical min/max angles and the servo's possible position range.
+     *
+     * @param angleRad the target hood angle in radians
+     */
     public void setVerticalAngle(double angleRad) {
         double clampedAngle = MathUtils.clamp(angleRad, config.getHoodUsableMin(), config.getHoodUsableMax());
+
         double t = (clampedAngle - config.getHoodMin()) / (config.getHoodMax() - config.getHoodMin());
+
         double targetPos =
                 config.getHoodPossibleMin() + (t * (config.getHoodPossibleMax() - config.getHoodPossibleMin()));
 
@@ -47,5 +59,14 @@ public class Hood extends SubsystemBase {
         }
 
         hood.set(targetPos);
+    }
+
+    /**
+     * Home.
+     * Sets the hood to a flat position
+     * used for when the shooter is deactivated
+     */
+    public void home() {
+        hood.set(config.getHoodMin());
     }
 }

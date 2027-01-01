@@ -98,6 +98,10 @@ public class Turret extends SubsystemBase {
         disabled = false;
     }
 
+    public void home() {
+        setTargetAngle(0);
+    }
+
     public double[] getNetTargetKinematics() {
         long currentTime = System.nanoTime();
         double currentTargetAngle = turretPID.getSetPoint();
@@ -179,18 +183,24 @@ public class Turret extends SubsystemBase {
         double wrapped = (closest < min) ? closest + 2 * Math.PI : closest - 2 * Math.PI;
         boolean wrappedInRange = wrapped >= min && wrapped <= max;
 
+        // Only one side is valid -> unambiguous
         if (closestInRange && !wrappedInRange) return closest;
         if (!closestInRange && wrappedInRange) return wrapped;
 
+        // From here on, only two cases remain: both valid (overlap band) or neither valid (deadzone).
         if (closestInRange) {
+            // Overlap band: both sides are technically legal. Stick with
+            // whichever is closer to what we last commanded, to avoid flip-flop.
             double distToClosest = Math.abs(closest - lastCommanded);
             double distToWrapped = Math.abs(wrapped - lastCommanded);
             return (distToClosest <= distToWrapped) ? closest : wrapped;
         }
 
+        // Neither side reachable -> true deadzone, clamp to nearest limit
         return (closest < min) ? min : max;
     }
 
+    /** Current turret position in radians. */
     private double getAngle() {
         return turret.getDistance();
     }
@@ -246,6 +256,7 @@ public class Turret extends SubsystemBase {
     }
 
     private double calculateTargetAngle(Pose targetPose, Pose robotPose) {
+        // TODO: Check about replacing this rotation matrix with Pose.rotate()
         double heading = robotPose.heading();
         double turretX = robotPose.x()
                 + config.getTurretOffsetX() * Math.cos(heading)

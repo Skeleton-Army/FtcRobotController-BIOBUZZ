@@ -73,12 +73,14 @@ public class Flywheel extends SubsystemBase {
         double currentRPM = Math.abs(getRPM());
         double targetRPM = Math.abs(getTargetRPM());
 
+        // 1. Encoder Direction Check
         if ((getRPM() < -config.getWrongDirectionRpmThreshold() && targetRPM > 0)
                 || (getRPM() > config.getWrongDirectionRpmThreshold() && targetRPM < 0)) {
             RobotLog.addGlobalWarningMessage("FLYWHEEL IS SPINNING IN THE WRONG DIRECTION.");
             return true;
         }
 
+        // 2. Conflict/Stall Check
         boolean isStalling =
                 targetRPM > config.getStallTargetRpmThreshold() && currentRPM < config.getStallActualRpmThreshold();
 
@@ -127,6 +129,11 @@ public class Flywheel extends SubsystemBase {
         return filteredRPM.get();
     }
 
+    /**
+     * Derives flywheel angular acceleration from the already-averaged filteredRPM signal.
+     * Since filteredRPM is a moving average, its derivative is far less noisy than
+     * differentiating the raw encoder velocity directly.
+     */
     private void updateFilteredRPMAccel() {
         long currentTime = System.nanoTime();
         double currentRPM = getRPM();
@@ -139,7 +146,7 @@ public class Flywheel extends SubsystemBase {
         double dt = (currentTime - lastFilteredRPMTime) / NANOS_PER_SECOND;
         if (dt < config.getMinDtSeconds()) dt = config.getMinDtSeconds();
 
-        double rawAccel = (currentRPM - lastFilteredRPM) / dt;
+        double rawAccel = (currentRPM - lastFilteredRPM) / dt; // RPM/s
         filteredRPMAccel =
                 MathUtilities.lowPassFilter(rawAccel, filteredRPMAccel, config.getFlywheelAccelFilterAlpha());
 
@@ -157,6 +164,7 @@ public class Flywheel extends SubsystemBase {
             return;
         }
 
+        // 1. Calculate real Delta Time (dt)
         long currentTime = System.nanoTime();
         if (lastLoopTime == 0) lastLoopTime = currentTime;
         double dt = (currentTime - lastLoopTime) / NANOS_PER_SECOND;
@@ -166,6 +174,7 @@ public class Flywheel extends SubsystemBase {
         if (!rampTimer.isOn()) rampTimer.resume();
         double rampMultiplier = Math.min(rampTimer.getElapsed() / config.getInitialRampDuration(), 1.0);
 
+        // 'speed' is our Target Velocity
         double speed = targetTPS * rampMultiplier;
 
         double tpsPerRPM = flywheel.getCPR() / SECONDS_PER_MINUTE;
@@ -173,10 +182,14 @@ public class Flywheel extends SubsystemBase {
 
         flywheelPID.setPID(config.getFlywheelKp(), config.getFlywheelKi(), config.getFlywheelKd());
 
+        // 3. Calculate Acceleration for Feedforward
         double targetAcceleration = (speed - lastSpeedFlywheel) / dt;
         double currentKA = config.getFlywheelKa();
 
+        // PID and FF now output volts directly
         double pid = flywheelPID.calculate(processVariable, speed);
+
+        // Feedforward calculates based on TARGET (speed), not measurement
         double ff = (config.getFlywheelKs() * Math.signum(speed))
                 + (config.getFlywheelKv() * speed)
                 + (currentKA * targetAcceleration);
@@ -192,5 +205,9 @@ public class Flywheel extends SubsystemBase {
     private double getUnfilteredRPM() {
         double motorTPS = flywheel.getCorrectedVelocity();
         return (motorTPS * SECONDS_PER_MINUTE) / flywheel.getCPR();
+    }
+
+    public boolean isReadyToShoot() {
+        return Math.abs(getTargetRPM() - getRPM()) <= config.getRpmReachedThreshold();
     }
 }
